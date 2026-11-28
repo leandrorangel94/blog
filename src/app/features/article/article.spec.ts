@@ -61,7 +61,7 @@ describe('Article', () => {
       providers: [
         provideRouter([]),
         { provide: PostRepository, useClass: MockPostRepository },
-        { provide: ViewCounter, useValue: { enabled: true, hit } },
+        { provide: ViewCounter, useValue: { enabled: true, hit, counts: () => of({}), top: () => of([]) } },
       ],
     });
     const el = await render(MOCK_POSTS[0].slug);
