@@ -1,0 +1,212 @@
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.dash {
+  &__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  &__title {
+    margin: 0;
+    font-family: var(--blog-font-serif);
+    font-size: clamp(1.75rem, 4vw, 2.25rem);
+  }
+
+  &__lead {
+    margin: 0.25rem 0 0;
+    color: var(--blog-text-muted);
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  &__button {
+    display: inline-block;
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--blog-border);
+    border-radius: 0.5rem;
+    color: var(--blog-text);
+    font-weight: 600;
+    text-decoration: none;
+
+    &:hover {
+      border-color: var(--blog-accent);
+    }
+
+    &--primary {
+      border-color: var(--blog-accent);
+      background: var(--blog-accent);
+      color: var(--blog-accent-contrast);
+    }
+  }
+
+  &__note {
+    margin: 0 0 1.5rem;
+    padding: 0.75rem 1rem;
+    border-left: 4px solid var(--blog-accent);
+    border-radius: 0.25rem;
+    background: var(--blog-surface-muted);
+    color: var(--blog-text-muted);
+    font-size: 0.9rem;
+  }
+
+  &__stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin: 0 0 1.5rem;
+  }
+
+  &__stat {
+    padding: 1rem;
+    border: 1px solid var(--blog-border);
+    border-radius: var(--blog-radius);
+    background: var(--blog-surface);
+
+    dt {
+      color: var(--blog-text-muted);
+      font-size: 0.8125rem;
+    }
+    dd {
+      margin: 0.25rem 0 0;
+      font-size: 1.75rem;
+      font-weight: 700;
+    }
+  }
+
+  &__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  &__label {
+    display: block;
+    margin-bottom: 0.25rem;
+    color: var(--blog-text-muted);
+    font-size: 0.8125rem;
+  }
+
+  &__input {
+    width: min(100%, 22rem);
+    height: 2.5rem;
+    padding: 0 0.75rem;
+    border: 1px solid var(--blog-border);
+    border-radius: 0.5rem;
+    background: var(--blog-surface);
+    color: var(--blog-text);
+    font: inherit;
+  }
+
+  &__filters {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  &__filter {
+    height: 2.5rem;
+    padding: 0 1rem;
+    border: 1px solid var(--blog-border);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--blog-text);
+    font: inherit;
+    cursor: pointer;
+
+    &--active {
+      border-color: var(--blog-accent);
+      background: var(--blog-accent);
+      color: var(--blog-accent-contrast);
+    }
+  }
+
+  &__table-wrap {
+    position: relative; // contém os textos .sr-only (absolutos) e evita rolagem horizontal da página
+    overflow-x: auto;
+    border: 1px solid var(--blog-border);
+    border-radius: var(--blog-radius);
+    background: var(--blog-surface);
+  }
+
+  &__table {
+    width: 100%;
+    min-width: 40rem;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+
+    th,
+    td {
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid var(--blog-border);
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    thead th {
+      color: var(--blog-text-muted);
+      font-size: 0.8125rem;
+      font-weight: 600;
+    }
+
+    tbody tr:last-child > * {
+      border-bottom: 0;
+    }
+  }
+
+  &__cell-title {
+    font-weight: 600;
+  }
+
+  &__cell-actions {
+    display: flex;
+    gap: 0.75rem;
+    white-space: nowrap;
+  }
+
+  &__badge {
+    display: inline-block;
+    padding: 0.125rem 0.625rem;
+    border-radius: 999px;
+    background: var(--blog-surface-muted);
+    font-size: 0.8125rem;
+
+    &--scheduled {
+      background: var(--blog-accent);
+      color: var(--blog-accent-contrast);
+    }
+  }
+
+  &__link {
+    color: var(--blog-accent);
+    font-weight: 600;
+  }
+
+  &__empty {
+    padding: 2rem 0;
+    color: var(--blog-text-muted);
+    text-align: center;
+  }
+
+  @media (max-width: 520px) {
+    &__stats {
+      grid-template-columns: 1fr;
+    }
+  }
+}

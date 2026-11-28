@@ -1,0 +1,60 @@
+# Publica o blog na Cloudflare (Workers + assets estáticos + D1).
+# Dispara: push na branch main, botão "Run workflow" e publicação no Sanity (webhook -> repository_dispatch).
+# Configuração necessária (nada disso fica no código): veja docs/DEPLOY.md e docs/CONFIGURAR-VOCE.md.
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  repository_dispatch:
+    types: [sanity-publish]
+
+# Evita dois deploys ao mesmo tempo (o mais novo substitui o pendente).
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # Variáveis PÚBLICAS (Settings > Secrets and variables > Actions > Variables)
+      SANITY_PROJECT_ID: ${{ vars.SANITY_PROJECT_ID }}
+      SANITY_DATASET: ${{ vars.SANITY_DATASET }}
+      SANITY_STUDIO_URL: ${{ vars.SANITY_STUDIO_URL }}
+      SITE_URL: ${{ vars.SITE_URL }}
+      VIEWS_API_URL: ${{ vars.VIEWS_API_URL }}
+      D1_DATABASE_ID: ${{ vars.D1_DATABASE_ID }}
+      # SEGREDOS (Settings > Secrets and variables > Actions > Secrets)
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Conferir configuração obrigatória
+        run: |
+          test -n "$SANITY_PROJECT_ID" || { echo "::error::Defina a variável SANITY_PROJECT_ID (não publicamos o modo demonstração)."; exit 1; }
+          test -n "$SITE_URL" || { echo "::error::Defina a variável SITE_URL."; exit 1; }
+          test -n "$D1_DATABASE_ID" || { echo "::error::Defina a variável D1_DATABASE_ID."; exit 1; }
+          test -n "$CLOUDFLARE_API_TOKEN" || { echo "::error::Defina o segredo CLOUDFLARE_API_TOKEN."; exit 1; }
+          test -n "$CLOUDFLARE_ACCOUNT_ID" || { echo "::error::Defina o segredo CLOUDFLARE_ACCOUNT_ID."; exit 1; }
+      - name: Lint e testes
+        run: |
+          npx ng lint
+          npm test -- --watch=false
+          npm run test:scripts
+      - name: Build (gera páginas, sitemap, RSS e _headers)
+        run: npm run build
+      - name: Gerar configuração do Worker
+        run: node scripts/wrangler-config.mjs
+      - name: Publicar na Cloudflare
+        run: npx wrangler@4 deploy --config worker/wrangler.jsonc

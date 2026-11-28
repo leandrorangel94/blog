@@ -1,0 +1,51 @@
+<header class="header">
+  <div class="header__inner">
+    <app-logo [name]="site.name" />
+
+    <nav class="header__nav" aria-label="Principal">
+      @for (item of site.nav; track item.path) {
+        <a
+          class="header__link"
+          [routerLink]="item.path"
+          routerLinkActive="header__link--active"
+          [routerLinkActiveOptions]="{ exact: item.path === '/' }"
+          >{{ item.label }}</a
+        >
+      }
+    </nav>
+
+    <div class="header__search"><app-search-field (searched)="search($event)" /></div>
+
+    <div class="header__actions">
+      <app-theme-toggle />
+      <button
+        mat-icon-button
+        type="button"
+        class="header__menu-button"
+        [attr.aria-expanded]="menuOpen()"
+        aria-controls="menu-mobile"
+        [attr.aria-label]="menuOpen() ? 'Fechar menu' : 'Abrir menu'"
+        (click)="toggleMenu()"
+      >
+        <mat-icon fontSet="material-symbols-outlined">{{ menuOpen() ? 'close' : 'menu' }}</mat-icon>
+      </button>
+    </div>
+  </div>
+
+  @if (menuOpen()) {
+    <div class="header__mobile" id="menu-mobile" @panel>
+      <app-search-field (searched)="search($event)" />
+      <nav aria-label="Principal (mobile)">
+        @for (item of site.nav; track item.path) {
+          <a
+            class="header__link header__link--mobile"
+            [routerLink]="item.path"
+            routerLinkActive="header__link--active"
+            [routerLinkActiveOptions]="{ exact: item.path === '/' }"
+            >{{ item.label }}</a
+          >
+        }
+      </nav>
+    </div>
+  }
+</header>

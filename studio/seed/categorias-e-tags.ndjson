@@ -1,0 +1,9 @@
+{"_id":"category-desenvolvimento","_type":"category","name":"Desenvolvimento","slug":{"_type":"slug","current":"desenvolvimento"},"description":"Código, arquitetura e boas práticas."}
+{"_id":"category-design","_type":"category","name":"Design","slug":{"_type":"slug","current":"design"},"description":"Interfaces, tipografia e experiência do usuário."}
+{"_id":"category-carreira","_type":"category","name":"Carreira","slug":{"_type":"slug","current":"carreira"},"description":"Estudos, produtividade e trajetória profissional."}
+{"_id":"category-ferramentas","_type":"category","name":"Ferramentas","slug":{"_type":"slug","current":"ferramentas"},"description":"Aplicativos e utilitários que fazem diferença."}
+{"_id":"tag-angular","_type":"tag","name":"Angular","slug":{"_type":"slug","current":"angular"}}
+{"_id":"tag-typescript","_type":"tag","name":"TypeScript","slug":{"_type":"slug","current":"typescript"}}
+{"_id":"tag-css","_type":"tag","name":"CSS","slug":{"_type":"slug","current":"css"}}
+{"_id":"tag-acessibilidade","_type":"tag","name":"Acessibilidade","slug":{"_type":"slug","current":"acessibilidade"}}
+{"_id":"tag-seo","_type":"tag","name":"SEO","slug":{"_type":"slug","current":"seo"}}

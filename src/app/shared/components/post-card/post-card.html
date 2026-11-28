@@ -1,0 +1,40 @@
+<article class="card" [class.card--featured]="variant() === 'featured'" [class.card--compact]="variant() === 'compact'">
+  @if (variant() !== 'compact') {
+    <div class="card__media">
+      <img
+        class="card__image"
+        [src]="post().coverImage.url"
+        [alt]="post().coverImage.alt"
+        [attr.width]="post().coverImage.width ?? 1600"
+        [attr.height]="post().coverImage.height ?? 900"
+        [attr.loading]="priority() ? 'eager' : 'lazy'"
+        [attr.fetchpriority]="priority() ? 'high' : null"
+        decoding="async"
+      />
+    </div>
+  }
+  <div class="card__body">
+    <a
+      class="card__category"
+      routerLink="/artigos"
+      [queryParams]="{ categoria: post().category.slug }"
+      >{{ post().category.name }}</a
+    >
+    @if (headingLevel() === 2) {
+      <h2 class="card__title">
+        <a class="card__link" [routerLink]="['/artigo', post().slug]">{{ post().title }}</a>
+      </h2>
+    } @else {
+      <h3 class="card__title">
+        <a class="card__link" [routerLink]="['/artigo', post().slug]">{{ post().title }}</a>
+      </h3>
+    }
+    @if (variant() !== 'compact') {
+      <p class="card__summary">{{ post().summary }}</p>
+    }
+    <app-post-meta [post]="post()" [compact]="true" />
+    @if (variant() !== 'compact') {
+      <app-tag-list [tags]="post().tags" />
+    }
+  </div>
+</article>

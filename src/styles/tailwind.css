@@ -1,0 +1,5 @@
+/* Ordem de camadas: Tailwind (utilitários) vem por último e só controla layout/espaçamento. */
+@layer theme, base, components, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities);
+/* Preflight do Tailwind desativado de propósito: o reset fica em styles/base para não conflitar com Angular Material. */

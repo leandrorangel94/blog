@@ -1,0 +1,84 @@
+@if (state(); as s) {
+  <div class="article lg:grid lg:grid-cols-[minmax(0,1fr)_16rem] lg:gap-10">
+    <article class="article__main">
+      <header class="article__header">
+        <a class="article__category" routerLink="/artigos" [queryParams]="{ categoria: s.post.category.slug }">{{ s.post.category.name }}</a>
+        <h1 class="article__title">{{ s.post.title }}</h1>
+        @if (s.post.subtitle) {
+          <p class="article__subtitle">{{ s.post.subtitle }}</p>
+        }
+        <app-post-meta [post]="post() ?? s.post" />
+        @if (wasUpdated()) {
+          <p class="article__updated">
+            Atualizado em <time [attr.datetime]="s.post.updatedAt">{{ s.post.updatedAt | date: "d 'de' MMMM 'de' y" }}</time>
+          </p>
+        }
+      </header>
+
+      <figure class="article__cover">
+        <img
+          [src]="s.post.coverImage.url"
+          [alt]="s.post.coverImage.alt"
+          [attr.width]="s.post.coverImage.width ?? 1600"
+          [attr.height]="s.post.coverImage.height ?? 900"
+          fetchpriority="high"
+          decoding="async"
+        />
+      </figure>
+
+      @if (toc().length) {
+        <details class="article__toc-mobile">
+          <summary>Sumário</summary>
+          <app-toc [items]="toc()" />
+        </details>
+      }
+
+      <app-article-body [content]="s.post.content" />
+
+      <app-share-buttons [url]="shareUrl()" [title]="s.post.title" />
+
+      <footer class="article__footer">
+        <app-tag-list [tags]="s.post.tags" />
+        <p class="article__author">
+          <strong>{{ s.post.author.name }}</strong> — {{ s.post.author.bio }}
+        </p>
+      </footer>
+
+      <nav class="article__pager" aria-label="Navegação entre artigos">
+        @if (s.adjacent.previous; as prev) {
+          <a class="article__pager-link" [routerLink]="['/artigo', prev.slug]" rel="prev">
+            <span class="article__pager-label">← Artigo anterior</span>
+            <span class="article__pager-title">{{ prev.title }}</span>
+          </a>
+        } @else {
+          <span></span>
+        }
+        @if (s.adjacent.next; as next) {
+          <a class="article__pager-link article__pager-link--next" [routerLink]="['/artigo', next.slug]" rel="next">
+            <span class="article__pager-label">Próximo artigo →</span>
+            <span class="article__pager-title">{{ next.title }}</span>
+          </a>
+        }
+      </nav>
+    </article>
+
+    <aside class="article__aside" aria-label="Sumário">
+      <app-toc [items]="toc()" />
+    </aside>
+  </div>
+
+  @if (s.related.length) {
+    <section class="article__related" aria-labelledby="relacionados-titulo">
+      <h2 class="article__related-title" id="relacionados-titulo">Artigos relacionados</h2>
+      <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        @for (post of s.related; track post.id) {
+          <app-post-card [post]="post" />
+        }
+      </div>
+    </section>
+  }
+} @else if (state() === null) {
+  <app-not-found />
+} @else {
+  <p class="article__loading" role="status">Carregando…</p>
+}

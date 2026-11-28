@@ -1,0 +1,39 @@
+.toc {
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--blog-border);
+  border-radius: var(--blog-radius);
+  background: var(--blog-surface);
+
+  &__title {
+    margin: 0 0 0.5rem;
+    font-size: 0.8125rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--blog-text-muted);
+  }
+
+  &__list {
+    display: grid;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__item--sub {
+    padding-left: 1rem;
+  }
+
+  &__link {
+    display: block;
+    padding: 0.2rem 0;
+    color: var(--blog-text);
+    font-size: 0.9375rem;
+    text-decoration: none;
+
+    &:hover {
+      color: var(--blog-accent);
+      text-decoration: underline;
+    }
+  }
+}

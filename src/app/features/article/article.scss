@@ -1,0 +1,143 @@
+.article {
+  &__main {
+    min-width: 0;
+    max-width: 46rem;
+  }
+
+  &__header {
+    margin-bottom: 1.5rem;
+  }
+
+  &__category {
+    color: var(--blog-accent);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    text-decoration: none;
+  }
+
+  &__title {
+    margin: 0.5rem 0;
+    font-family: var(--blog-font-serif);
+    font-size: clamp(2rem, 5vw, 2.75rem);
+    line-height: 1.15;
+  }
+
+  &__subtitle {
+    margin: 0 0 1rem;
+    color: var(--blog-text-muted);
+    font-size: 1.25rem;
+  }
+
+  &__updated {
+    margin: 0.5rem 0 0;
+    color: var(--blog-text-muted);
+    font-size: 0.875rem;
+  }
+
+  &__cover {
+    margin: 0 0 2rem;
+
+    img {
+      width: 100%;
+      height: auto;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      border-radius: var(--blog-radius);
+    }
+  }
+
+  &__toc-mobile {
+    margin-bottom: 1.5rem;
+
+    summary {
+      padding: 0.75rem 1rem;
+      border: 1px solid var(--blog-border);
+      border-radius: var(--blog-radius);
+      background: var(--blog-surface);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    @media (min-width: 1024px) {
+      display: none;
+    }
+  }
+
+  &__footer {
+    display: grid;
+    gap: 1rem;
+    margin-top: 2.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--blog-border);
+  }
+
+  &__author {
+    margin: 0;
+    color: var(--blog-text-muted);
+  }
+
+  &__pager {
+    display: grid;
+    gap: 1rem;
+    margin-top: 2rem;
+
+    @media (min-width: 600px) {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  &__pager-link {
+    display: grid;
+    gap: 0.25rem;
+    padding: 1rem;
+    border: 1px solid var(--blog-border);
+    border-radius: var(--blog-radius);
+    color: var(--blog-text);
+    text-decoration: none;
+
+    &:hover {
+      border-color: var(--blog-accent);
+    }
+
+    &--next {
+      text-align: right;
+      grid-column: 2;
+    }
+  }
+
+  &__pager-label {
+    color: var(--blog-text-muted);
+    font-size: 0.8125rem;
+  }
+
+  &__pager-title {
+    font-family: var(--blog-font-serif);
+    font-weight: 600;
+  }
+
+  &__aside {
+    display: none;
+
+    @media (min-width: 1024px) {
+      display: block;
+      align-self: start;
+      position: sticky;
+      top: calc(var(--blog-header-height) + 1.5rem);
+    }
+  }
+
+  &__related {
+    margin-top: 4rem;
+  }
+
+  &__related-title {
+    margin: 0 0 1rem;
+    font-size: 1.25rem;
+  }
+
+  &__loading {
+    color: var(--blog-text-muted);
+  }
+}

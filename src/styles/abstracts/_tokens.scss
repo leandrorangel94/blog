@@ -1,0 +1,18 @@
+// Tokens visuais do blog. Usam light-dark() e seguem o color-scheme (claro/escuro/sistema).
+:root {
+  --blog-font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --blog-font-serif: 'Lora', Georgia, 'Times New Roman', serif;
+
+  --blog-bg: light-dark(#fafaf9, #121214);
+  --blog-surface: light-dark(#ffffff, #1b1b1f);
+  --blog-surface-muted: light-dark(#f2f1ee, #232328);
+  --blog-border: light-dark(#e4e2dd, #2f2f36);
+  --blog-text: light-dark(#1c1b1a, #ececee);
+  --blog-text-muted: light-dark(#5c5a56, #a8a8b0);
+  --blog-accent: light-dark(#b4441f, #ff9a6b); // contraste ≥ 4.5:1 sobre o fundo em ambos os temas
+  --blog-accent-contrast: light-dark(#ffffff, #1a0f0a);
+
+  --blog-radius: 0.75rem;
+  --blog-container: 72rem;
+  --blog-header-height: 4rem;
+}

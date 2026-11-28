@@ -1,0 +1,94 @@
+// O sticky precisa estar no elemento host, que é filho direto do contêiner de rolagem.
+:host {
+  display: block;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.header {
+  background: color-mix(in srgb, var(--blog-bg) 88%, transparent);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--blog-border);
+
+  &__inner {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    max-width: var(--blog-container);
+    height: var(--blog-header-height);
+    margin: 0 auto;
+    padding: 0 1rem;
+  }
+
+  &__nav {
+    display: none;
+    gap: 0.25rem;
+  }
+
+  &__link {
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.5rem;
+    color: var(--blog-text-muted);
+    font-weight: 500;
+    text-decoration: none;
+    transition:
+      color 150ms ease,
+      background-color 150ms ease;
+
+    &:hover {
+      color: var(--blog-text);
+      background: var(--blog-surface-muted);
+    }
+    &--active {
+      color: var(--blog-accent);
+    }
+    &--mobile {
+      display: block;
+      padding: 0.75rem;
+    }
+  }
+
+  &__search {
+    display: none;
+    flex: 1;
+    max-width: 20rem;
+    margin-left: auto;
+  }
+
+  &__actions {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    margin-left: auto;
+  }
+
+  &__mobile {
+    display: grid;
+    gap: 1rem;
+    padding: 1rem;
+    border-top: 1px solid var(--blog-border);
+    background: var(--blog-bg);
+
+    nav {
+      display: grid;
+      gap: 0.25rem;
+    }
+  }
+
+  @media (min-width: 900px) {
+    &__nav {
+      display: flex;
+    }
+    &__search {
+      display: block;
+    }
+    &__actions {
+      margin-left: 0;
+    }
+    &__menu-button,
+    &__mobile {
+      display: none;
+    }
+  }
+}

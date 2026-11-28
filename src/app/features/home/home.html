@@ -1,0 +1,68 @@
+@if (data(); as d) {
+  <div class="home">
+    <header class="home__intro">
+      <h1 class="home__title">Ideias, tutoriais e histórias</h1>
+      <p class="home__lead">
+        Conteúdo de exemplo (mock) para validar o layout. Os artigos reais virão do CMS.
+      </p>
+    </header>
+
+    @if (d.featured; as featured) {
+      <section aria-labelledby="destaque-titulo" class="home__section">
+        <h2 class="home__heading" id="destaque-titulo">Em destaque</h2>
+        <app-post-card [post]="featured" variant="featured" [priority]="true" />
+      </section>
+    }
+
+    <div class="grid gap-10 lg:grid-cols-[1fr_20rem]">
+      <section aria-labelledby="recentes-titulo" class="home__section">
+        <h2 class="home__heading" id="recentes-titulo">Publicações recentes</h2>
+        <div class="grid gap-6 sm:grid-cols-2">
+          @for (post of recent(); track post.id) {
+            <app-post-card [post]="post" />
+          }
+        </div>
+        <p class="home__more"><a class="home__more-link" routerLink="/artigos">Ver todos os artigos →</a></p>
+      </section>
+
+      <aside class="grid content-start gap-8" aria-label="Barra lateral">
+        @if (hasViewCounts) {
+          <section aria-labelledby="populares-titulo">
+            <h2 class="home__heading" id="populares-titulo">Mais lidos</h2>
+            <div class="grid gap-3">
+              @for (post of d.popular; track post.id) {
+                <app-post-card [post]="post" variant="compact" />
+              }
+            </div>
+          </section>
+        }
+
+        <section aria-labelledby="categorias-titulo">
+          <h2 class="home__heading" id="categorias-titulo">Categorias</h2>
+          <ul class="home__chips">
+            @for (category of d.categories; track category.id) {
+              <li>
+                <a class="home__chip" routerLink="/artigos" [queryParams]="{ categoria: category.slug }"
+                  >{{ category.name }} <span class="home__count">{{ category.postCount }}</span></a
+                >
+              </li>
+            }
+          </ul>
+        </section>
+
+        <section aria-labelledby="tags-titulo">
+          <h2 class="home__heading" id="tags-titulo">Tags</h2>
+          <ul class="home__chips">
+            @for (tag of d.tags; track tag.id) {
+              <li>
+                <a class="home__chip" routerLink="/artigos" [queryParams]="{ tag: tag.slug }">#{{ tag.name }}</a>
+              </li>
+            }
+          </ul>
+        </section>
+      </aside>
+    </div>
+  </div>
+} @else {
+  <p class="home__loading" role="status">Carregando…</p>
+}

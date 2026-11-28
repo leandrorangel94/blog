@@ -1,0 +1,84 @@
+<div class="feed">
+  <header class="feed__header">
+    <h1 class="feed__title">{{ heading() }}</h1>
+    @if (result(); as r) {
+      <p class="feed__count" role="status">{{ r.total }} {{ r.total === 1 ? 'artigo' : 'artigos' }}</p>
+    }
+  </header>
+
+  <form class="feed__search" role="search" (submit)="search($event)">
+    <label class="feed__label" for="feed-q">Pesquisar por título e conteúdo</label>
+    <div class="feed__search-row">
+      <input id="feed-q" class="feed__input" type="search" autocomplete="off" placeholder="Pesquisar artigos" [formControl]="searchControl" />
+      <button class="feed__button" type="submit">Pesquisar</button>
+    </div>
+  </form>
+
+  <div class="feed__filters">
+    @if (filters(); as f) {
+      <nav aria-label="Filtrar por categoria">
+        <ul class="feed__chips">
+          <li>
+            <a class="feed__chip" [class.feed__chip--active]="!categoria()" routerLink="." [queryParams]="{ categoria: null, pagina: null }" queryParamsHandling="merge">Todas</a>
+          </li>
+          @for (c of f.categories; track c.id) {
+            <li>
+              <a
+                class="feed__chip"
+                [class.feed__chip--active]="categoria() === c.slug"
+                [attr.aria-current]="categoria() === c.slug ? 'true' : null"
+                routerLink="."
+                [queryParams]="{ categoria: c.slug, pagina: null }"
+                queryParamsHandling="merge"
+                >{{ c.name }}</a
+              >
+            </li>
+          }
+        </ul>
+      </nav>
+      <nav aria-label="Filtrar por tag">
+        <ul class="feed__chips">
+          @for (t of f.tags; track t.id) {
+            <li>
+              <a
+                class="feed__chip feed__chip--tag"
+                [class.feed__chip--active]="tag() === t.slug"
+                [attr.aria-current]="tag() === t.slug ? 'true' : null"
+                routerLink="."
+                [queryParams]="{ tag: tag() === t.slug ? null : t.slug, pagina: null }"
+                queryParamsHandling="merge"
+                >#{{ t.name }}</a
+              >
+            </li>
+          }
+        </ul>
+      </nav>
+    }
+    <div class="feed__tools">
+      <label class="feed__label" for="feed-sort">Ordenar por</label>
+      <select id="feed-sort" class="feed__select" [value]="query().sort" (change)="changeSort($any($event.target).value)">
+        @for (o of sortOptions; track o.value) {
+          <option [value]="o.value" [selected]="query().sort === o.value">{{ o.label }}</option>
+        }
+      </select>
+      @if (hasFilters()) {
+        <a class="feed__clear" routerLink="/artigos">Limpar filtros</a>
+      }
+    </div>
+  </div>
+
+  @if (result(); as r) {
+    @if (r.items.length) {
+      <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        @for (post of r.items; track post.id; let i = $index) {
+          <app-post-card [post]="post" [priority]="i === 0" [headingLevel]="2" />
+        }
+      </div>
+      <app-pagination [page]="r.page" [pageCount]="r.pageCount" />
+    } @else {
+      <p class="feed__empty">Nenhum artigo encontrado com esses filtros.</p>
+    }
+  } @else {
+    <p class="feed__empty" role="status">Carregando…</p>
+  }
+</div>

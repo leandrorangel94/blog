@@ -1,0 +1,27 @@
+.rt {
+  &--bold {
+    font-weight: 700;
+  }
+  &--italic {
+    font-style: italic;
+  }
+  &--underline {
+    text-decoration: underline;
+  }
+  &--strike {
+    text-decoration: line-through;
+  }
+  &--code {
+    padding: 0.1em 0.35em;
+    border-radius: 0.3em;
+    background: var(--blog-surface-muted);
+    font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+    font-size: 0.9em;
+  }
+
+  &__link {
+    color: var(--blog-accent);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+}

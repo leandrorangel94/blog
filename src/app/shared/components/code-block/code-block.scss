@@ -1,0 +1,38 @@
+.code {
+  margin: 0;
+  padding: 1rem;
+  overflow-x: auto;
+  font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  tab-size: 2;
+}
+
+// Cores com contraste mínimo de 4.5:1 sobre o fundo do bloco (claro e escuro).
+.tok {
+  &--comment {
+    color: light-dark(#5b6068, #9aa0a6);
+    font-style: italic;
+  }
+  &--string {
+    color: light-dark(#0a6b3d, #7ee787);
+  }
+  &--number {
+    color: light-dark(#a04a05, #ffa657);
+  }
+  &--keyword {
+    color: light-dark(#7a3fd1, #d2a8ff);
+  }
+  &--literal {
+    color: light-dark(#0550ae, #79c0ff);
+  }
+  &--function {
+    color: light-dark(#5a32a3, #e6c3ff);
+  }
+  &--tag {
+    color: light-dark(#a8071a, #ff8a80);
+  }
+  &--attr {
+    color: light-dark(#8a4600, #ffb86c);
+  }
+}

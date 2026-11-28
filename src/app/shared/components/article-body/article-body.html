@@ -1,0 +1,72 @@
+<div class="body">
+  @for (item of blocks(); track $index) {
+    @let block = item.block;
+    @if (block.type === 'heading') {
+      @if (block.level === 2) {
+        <h2 class="body__h2" [id]="item.id">{{ block.text }}</h2>
+      } @else if (block.level === 3) {
+        <h3 class="body__h3" [id]="item.id">{{ block.text }}</h3>
+      } @else {
+        <h4 class="body__h4" [id]="item.id">{{ block.text }}</h4>
+      }
+    } @else if (block.type === 'paragraph') {
+      <p class="body__p"><app-rich-text [spans]="block.children" /></p>
+    } @else if (block.type === 'list') {
+      @if (block.ordered) {
+        <ol class="body__list">
+          @for (li of block.items; track $index) {
+            <li><app-rich-text [spans]="li" /></li>
+          }
+        </ol>
+      } @else {
+        <ul class="body__list">
+          @for (li of block.items; track $index) {
+            <li><app-rich-text [spans]="li" /></li>
+          }
+        </ul>
+      }
+    } @else if (block.type === 'quote') {
+      <blockquote class="body__quote">
+        <p><app-rich-text [spans]="block.children" /></p>
+        @if (block.cite) {
+          <footer class="body__cite">— {{ block.cite }}</footer>
+        }
+      </blockquote>
+    } @else if (block.type === 'image') {
+      <figure class="body__figure">
+        <img
+          [src]="block.image.url"
+          [alt]="block.image.alt"
+          [attr.width]="block.image.width ?? 1600"
+          [attr.height]="block.image.height ?? 900"
+          loading="lazy"
+          decoding="async"
+        />
+        @if (block.image.caption) {
+          <figcaption>{{ block.image.caption }}</figcaption>
+        }
+      </figure>
+    } @else if (block.type === 'code') {
+      <figure class="body__code">
+        <figcaption class="body__code-lang">{{ block.language }}</figcaption>
+        <app-code-block [code]="block.code" [language]="block.language" />
+      </figure>
+    } @else if (block.type === 'divider') {
+      <hr class="body__divider" />
+    } @else if (block.type === 'video') {
+      @let url = videoUrl(block.videoId);
+      @if (url) {
+        <div class="body__video">
+          <iframe
+            [src]="url"
+            [title]="block.title"
+            loading="lazy"
+            allow="accelerometer; encrypted-media; picture-in-picture"
+            referrerpolicy="strict-origin-when-cross-origin"
+            allowfullscreen
+          ></iframe>
+        </div>
+      }
+    }
+  }
+</div>

@@ -1,0 +1,22 @@
+// EXEMPLO: copie para worker/wrangler.jsonc e preencha os valores marcados.
+// Caminhos são relativos a ESTE arquivo (worker/). Nada aqui é uma credencial real; "database_id" é gerado por: npx wrangler d1 create blog-views
+{
+  "name": "blog",
+  "main": "index.ts",
+  "compatibility_date": "2025-01-01",
+  "assets": {
+    "directory": "../dist/blog/browser",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "blog-views",
+      "database_id": "PREENCHER_COM_O_ID_GERADO_PELO_WRANGLER"
+    }
+  ],
+  "vars": {
+    "ALLOWED_ORIGIN": "https://PREENCHER-SEU-DOMINIO"
+  }
+}

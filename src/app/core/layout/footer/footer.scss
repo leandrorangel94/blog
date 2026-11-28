@@ -1,0 +1,52 @@
+.footer {
+  margin-top: 4rem;
+  border-top: 1px solid var(--blog-border);
+  background: var(--blog-surface-muted);
+
+  &__inner {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    max-width: var(--blog-container);
+    margin: 0 auto;
+    padding: 2.5rem 1rem 1.5rem;
+  }
+
+  &__tagline {
+    margin: 0.5rem 0 0;
+    max-width: 28rem;
+    color: var(--blog-text-muted);
+  }
+
+  &__nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+  }
+
+  &__link {
+    color: var(--blog-text-muted);
+    text-decoration: none;
+
+    &:hover {
+      color: var(--blog-accent);
+      text-decoration: underline;
+    }
+  }
+
+  &__copy {
+    max-width: var(--blog-container);
+    margin: 0 auto;
+    padding: 0 1rem 2rem;
+    color: var(--blog-text-muted);
+    font-size: 0.875rem;
+  }
+
+  @media (min-width: 700px) {
+    &__inner {
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+  }
+}

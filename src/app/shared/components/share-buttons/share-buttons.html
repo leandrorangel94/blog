@@ -1,0 +1,27 @@
+<section class="share" aria-label="Compartilhar este artigo">
+  <h2 class="share__title">Compartilhar</h2>
+  <ul class="share__list">
+    @if (canShare) {
+      <li>
+        <button type="button" class="share__button" (click)="nativeShare()">
+          <mat-icon fontSet="material-symbols-outlined" aria-hidden="true">share</mat-icon>
+          Compartilhar
+        </button>
+      </li>
+    }
+    @for (link of links(); track link.id) {
+      <li>
+        <a class="share__button" [href]="link.href" target="_blank" rel="noopener noreferrer">
+          {{ link.label }}<span class="share__sr"> (abre em nova aba)</span>
+        </a>
+      </li>
+    }
+    <li>
+      <button type="button" class="share__button" (click)="copy()">
+        <mat-icon fontSet="material-symbols-outlined" aria-hidden="true">{{ copyState() === 'copied' ? 'check' : 'link' }}</mat-icon>
+        Copiar link
+      </button>
+    </li>
+  </ul>
+  <p class="share__status" role="status" aria-live="polite">{{ statusMessage() }}</p>
+</section>

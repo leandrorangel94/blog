@@ -1,0 +1,32 @@
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 2.5rem;
+
+  &__link {
+    min-width: 2.5rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--blog-border);
+    border-radius: 0.5rem;
+    color: var(--blog-text);
+    text-align: center;
+    text-decoration: none;
+    transition: background-color 150ms ease;
+
+    &:hover {
+      background: var(--blog-surface-muted);
+    }
+
+    &--current {
+      border-color: var(--blog-accent);
+      background: var(--blog-accent);
+      color: var(--blog-accent-contrast);
+
+      &:hover {
+        background: var(--blog-accent);
+      }
+    }
+  }
+}

@@ -1,0 +1,64 @@
+.share {
+  margin: 2rem 0 0;
+
+  &__title {
+    margin: 0 0 0.5rem;
+    color: var(--blog-text-muted);
+    font-family: var(--blog-font-sans);
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  &__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__button {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    height: 2.5rem;
+    padding: 0 1rem;
+    border: 1px solid var(--blog-border);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--blog-text);
+    font: inherit;
+    font-size: 0.875rem;
+    text-decoration: none;
+    cursor: pointer;
+
+    &:hover {
+      border-color: var(--blog-accent);
+      color: var(--blog-accent);
+    }
+
+    mat-icon {
+      width: 1.125rem;
+      height: 1.125rem;
+      font-size: 1.125rem;
+    }
+  }
+
+  &__status {
+    min-height: 1.25rem;
+    margin: 0.5rem 0 0;
+    color: var(--blog-text-muted);
+    font-size: 0.8125rem;
+  }
+
+  &__sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

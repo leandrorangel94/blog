@@ -1,0 +1,86 @@
+<section class="dash">
+  <header class="dash__header">
+    <div>
+      <h1 class="dash__title">Painel do editor</h1>
+      <p class="dash__lead">Visão geral dos artigos. Criar, editar, pré-visualizar, publicar e excluir é feito no Studio.</p>
+    </div>
+    <div class="dash__actions">
+      <a class="dash__button dash__button--primary" [href]="createUrl" target="_blank" rel="noopener noreferrer">Novo artigo</a>
+      <a class="dash__button" [href]="studioUrl" target="_blank" rel="noopener noreferrer">Abrir Studio</a>
+    </div>
+  </header>
+
+  <p class="dash__note" role="note">
+    Rascunhos ficam apenas no Studio (não são expostos publicamente). Artigos agendados têm data de publicação futura e
+    aparecem no site após essa data.
+  </p>
+
+  @if (posts(); as all) {
+    <dl class="dash__stats">
+      <div class="dash__stat"><dt>Total</dt><dd>{{ counts().total }}</dd></div>
+      <div class="dash__stat"><dt>Publicados</dt><dd>{{ counts().published }}</dd></div>
+      <div class="dash__stat"><dt>Agendados</dt><dd>{{ counts().scheduled }}</dd></div>
+    </dl>
+
+    <div class="dash__toolbar">
+      <div class="dash__field">
+        <label class="dash__label" for="admin-search">Buscar por título ou categoria</label>
+        <input id="admin-search" class="dash__input" type="search" autocomplete="off" [formControl]="search" />
+      </div>
+      <div role="group" aria-label="Filtrar por situação" class="dash__filters">
+        @for (f of filters; track f.value) {
+          <button
+            type="button"
+            class="dash__filter"
+            [class.dash__filter--active]="status() === f.value"
+            [attr.aria-pressed]="status() === f.value"
+            (click)="status.set(f.value)"
+          >
+            {{ f.label }}
+          </button>
+        }
+      </div>
+    </div>
+
+    @if (visible().length) {
+      <div class="dash__table-wrap" role="region" aria-label="Lista de artigos" tabindex="0">
+        <table class="dash__table">
+          <caption class="sr-only">Artigos do blog</caption>
+          <thead>
+            <tr>
+              <th scope="col">Título</th>
+              <th scope="col">Situação</th>
+              <th scope="col">Categoria</th>
+              <th scope="col">Publicação</th>
+              <th scope="col">Visualizações</th>
+              <th scope="col"><span class="sr-only">Ações</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (p of visible(); track p.id) {
+              <tr>
+                <th scope="row" class="dash__cell-title">{{ p.title }}</th>
+                <td>
+                  <span class="dash__badge" [class.dash__badge--scheduled]="p.status === 'scheduled'">{{ statusLabel[p.status] }}</span>
+                </td>
+                <td>{{ p.categoryName }}</td>
+                <td><time [attr.datetime]="p.publishedAt">{{ p.publishedAt | date: 'dd/MM/y' }}</time></td>
+                <td>{{ p.views > 0 ? (p.views | number) : '—' }}</td>
+                <td class="dash__cell-actions">
+                  @if (p.status === 'published') {
+                    <a class="dash__link" [routerLink]="['/artigo', p.slug]" [attr.aria-label]="'Ver no site: ' + p.title">Ver</a>
+                  }
+                  <a class="dash__link" [href]="editUrl(p.id)" target="_blank" rel="noopener noreferrer" [attr.aria-label]="'Editar no Studio: ' + p.title">Editar</a>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <p class="dash__empty">Nenhum artigo encontrado.</p>
+    }
+  } @else {
+    <p class="dash__empty" role="status">Carregando…</p>
+  }
+</section>
