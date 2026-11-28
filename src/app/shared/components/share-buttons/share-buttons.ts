@@ -35,13 +35,34 @@ export class ShareButtons {
   });
 
   protected async copy(): Promise<void> {
+    let copied: boolean;
     try {
       await navigator.clipboard.writeText(this.url());
-      this.copyState.set('copied');
+      copied = true;
     } catch {
-      this.copyState.set('failed');
+      // API indisponível (página sem HTTPS, navegador embutido) ou permissão negada: tenta o método antigo.
+      copied = this.copyWithSelection();
     }
+    this.copyState.set(copied ? 'copied' : 'failed');
     setTimeout(() => this.copyState.set('idle'), 3000);
+  }
+
+  /** Alternativa que funciona sem a API de área de transferência: seleciona um campo temporário e copia. */
+  private copyWithSelection(): boolean {
+    const field = document.createElement('textarea');
+    field.value = this.url();
+    field.setAttribute('readonly', '');
+    field.setAttribute('aria-hidden', 'true');
+    field.style.cssText = 'position:fixed;top:0;left:0;opacity:0;';
+    document.body.appendChild(field);
+    try {
+      field.select();
+      return document.execCommand('copy');
+    } catch {
+      return false;
+    } finally {
+      field.remove();
+    }
   }
 
   protected async nativeShare(): Promise<void> {

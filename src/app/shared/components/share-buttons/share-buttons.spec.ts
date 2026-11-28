@@ -48,8 +48,23 @@ describe('ShareButtons', () => {
     expect(el.querySelector('[role="status"]')?.textContent).toContain('Link copiado');
   });
 
+  it('sem a API de área de transferência, copia pelo método alternativo', async () => {
+    Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true });
+    const execCommand = vi.fn().mockReturnValue(true);
+    document.execCommand = execCommand;
+    const fixture = await render();
+    const el = fixture.nativeElement as HTMLElement;
+    Array.from(el.querySelectorAll('button')).find((b) => b.textContent?.includes('Copiar link'))!.click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(execCommand).toHaveBeenCalledWith('copy');
+    expect(document.querySelector('textarea')).toBeNull();
+    expect(el.querySelector('[role="status"]')?.textContent).toContain('Link copiado');
+  });
+
   it('informa quando a cópia falha', async () => {
     Object.defineProperty(navigator, 'clipboard', { value: { writeText: vi.fn().mockRejectedValue(new Error('negado')) }, configurable: true });
+    document.execCommand = vi.fn().mockReturnValue(false);
     const fixture = await render();
     const el = fixture.nativeElement as HTMLElement;
     Array.from(el.querySelectorAll('button')).find((b) => b.textContent?.includes('Copiar link'))!.click();
