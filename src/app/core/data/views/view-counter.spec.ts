@@ -2,15 +2,19 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
-import { DisabledViewCounter, HttpViewCounter, ViewCounter } from './view-counter';
+import { DisabledViewCounter, HttpViewCounter, isCounterEnabled } from './view-counter';
 
 describe('ViewCounter', () => {
   it('sem VIEWS_API_URL o contador fica desligado e não chama a rede', async () => {
-    TestBed.configureTestingModule({});
-    const counter = TestBed.inject(ViewCounter);
-    expect(counter).toBeInstanceOf(DisabledViewCounter);
-    expect(counter.enabled).toBe(false);
-    expect(await firstValueFrom(counter.hit('a'))).toBeNull();
+    expect(isCounterEnabled('')).toBe(false);
+    expect(isCounterEnabled('   ')).toBe(false);
+    expect(isCounterEnabled('/api')).toBe(true);
+    expect(isCounterEnabled('https://views.exemplo.com/api')).toBe(true);
+
+    // Não usa o ViewCounter injetado: ele depende do .env/CI (VIEWS_API_URL) de quem roda os testes.
+    const disabled = new DisabledViewCounter();
+    expect(disabled.enabled).toBe(false);
+    expect(await firstValueFrom(disabled.hit())).toBeNull();
   });
 
   describe('HttpViewCounter', () => {

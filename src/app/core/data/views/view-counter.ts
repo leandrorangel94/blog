@@ -7,13 +7,18 @@ interface ViewsResponse {
   readonly views: number;
 }
 
+/** O contador só existe quando há uma URL de API configurada (VIEWS_API_URL). */
+export function isCounterEnabled(viewsApiUrl: string): boolean {
+  return viewsApiUrl.trim() !== '';
+}
+
 /**
  * Contador de visualizações. A implementação real fala com o Worker (D1) em `VIEWS_API_URL`;
  * sem essa variável o contador fica desligado (nada é contado nem simulado).
  */
 @Injectable({
   providedIn: 'root',
-  useFactory: () => (CMS_CONFIG.viewsApiUrl ? inject(HttpViewCounter) : new DisabledViewCounter()),
+  useFactory: () => (isCounterEnabled(CMS_CONFIG.viewsApiUrl) ? inject(HttpViewCounter) : new DisabledViewCounter()),
 })
 export abstract class ViewCounter {
   abstract readonly enabled: boolean;
