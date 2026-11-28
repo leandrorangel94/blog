@@ -3,7 +3,8 @@
  *
  *   GET  /api/views/:slug  -> { views }
  *   POST /api/views/:slug  -> registra 1 visualização (com proteções) e devolve { views, counted }
- *   GET  /api/top?limit=N  -> { items: [{ slug, views }] }
+ *   GET  /api/views?slugs=a,b -> { views: { a: 3, b: 0 } } (em lote, até 100)
+ *   GET  /api/top?limit=N  -> { items: [{ slug, views }] } (até 100)
  *
  * Privacidade: IP e user-agent são usados só para gerar um hash diário (com sal secreto) e
  * nunca são gravados.
@@ -40,7 +41,9 @@ export const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 export const SLUG_MAX_LENGTH = 120;
 /** Máximo de registros por IP por minuto. */
 export const RATE_LIMIT_PER_MINUTE = 20;
-const TOP_MAX = 20;
+const TOP_MAX = 100;
+/** Máximo de artigos por consulta em lote (GET /api/views?slugs=...). */
+export const BULK_MAX = 100;
 const BOT_PATTERN =
   /bot|crawl|spider|slurp|preview|headless|lighthouse|facebookexternalhit|curl|wget|python-requests|httpx|axios|go-http-client|node-fetch|java\//i;
 
@@ -179,6 +182,19 @@ export async function handleRequest(request: Request, env: ViewsEnv, options: Ha
       .bind(limit)
       .all<{ slug: string; views: number }>();
     return json({ items: results }, 200, env, request);
+  }
+
+  if (url.pathname === '/api/views' && request.method === 'GET') {
+    const slugs = [...new Set((url.searchParams.get('slugs') ?? '').split(',').filter(Boolean))];
+    if (slugs.length === 0 || slugs.length > BULK_MAX || slugs.some((s) => s.length > SLUG_MAX_LENGTH || !SLUG_PATTERN.test(s))) {
+      return json({ error: 'slugs inválidos' }, 400, env, request);
+    }
+    const placeholders = slugs.map(() => '?').join(',');
+    const { results } = await env.DB.prepare(`SELECT slug, count FROM views WHERE slug IN (${placeholders})`)
+      .bind(...slugs)
+      .all<{ slug: string; count: number }>();
+    const found = new Map(results.map((row) => [row.slug, row.count]));
+    return json({ views: Object.fromEntries(slugs.map((slug) => [slug, found.get(slug) ?? 0])) }, 200, env, request);
   }
 
   const match = /^\/api\/views\/([^/]+)$/.exec(url.pathname);

@@ -15,6 +15,8 @@ describe('ViewCounter', () => {
     const disabled = new DisabledViewCounter();
     expect(disabled.enabled).toBe(false);
     expect(await firstValueFrom(disabled.hit())).toBeNull();
+    expect(await firstValueFrom(disabled.counts())).toEqual({});
+    expect(await firstValueFrom(disabled.top())).toEqual([]);
   });
 
   describe('HttpViewCounter', () => {
@@ -33,6 +35,34 @@ describe('ViewCounter', () => {
       expect(request.request.method).toBe('POST');
       request.flush({ views: 42, counted: true });
       expect(await result).toBe(42);
+    });
+
+    it('counts consulta vários artigos em uma só requisição e descarta valores inválidos', async () => {
+      const result = firstValueFrom(counter.counts(['a', 'b c', 'a']));
+      const request = http.expectOne((r) => r.url.includes('/views?slugs='));
+      expect(request.request.method).toBe('GET');
+      expect(request.request.url).toContain('slugs=a,b%20c');
+      request.flush({ views: { a: 3, 'b c': 'muitas', c: -1, d: 0 } });
+      expect(await result).toEqual({ a: 3, d: 0 });
+    });
+
+    it('counts sem artigos não chama a rede; com erro devolve vazio', async () => {
+      expect(await firstValueFrom(counter.counts([]))).toEqual({});
+      http.expectNone(() => true);
+      const failed = firstValueFrom(counter.counts(['a']));
+      http.expectOne(() => true).flush('erro', { status: 500, statusText: 'Erro' });
+      expect(await failed).toEqual({});
+    });
+
+    it('top limita o tamanho, descarta itens inválidos e zerados', async () => {
+      const result = firstValueFrom(counter.top(500));
+      const request = http.expectOne((r) => r.url.includes('/top?limit='));
+      expect(request.request.url).toContain('limit=100');
+      request.flush({ items: [{ slug: 'a', views: 5 }, { slug: 'b', views: 0 }, { slug: 7, views: 3 }, { slug: 'c', views: 'x' }] });
+      expect(await result).toEqual([{ slug: 'a', views: 5 }]);
+      const failed = firstValueFrom(counter.top(5));
+      http.expectOne(() => true).flush('erro', { status: 500, statusText: 'Erro' });
+      expect(await failed).toEqual([]);
     });
 
     it('devolve null quando a API falha ou responde algo inválido', async () => {

@@ -12,7 +12,8 @@ O plano gratuito do Workers KV permite poucas **escritas por dia** (cerca de 1.0
 |---|---|
 | `POST /api/views/:slug` | Registra 1 visualização (com proteções) e devolve `{ views, counted }` |
 | `GET /api/views/:slug` | Devolve `{ views }` |
-| `GET /api/top?limit=5` | Devolve os mais lidos: `{ items: [{ slug, views }] }` |
+| `GET /api/views?slugs=a,b,c` | Devolve vários de uma vez (até 100): `{ views: { a: 3, b: 0 } }` |
+| `GET /api/top?limit=5` | Devolve os mais lidos (até 100): `{ items: [{ slug, views }] }` |
 
 Proteções implementadas (`worker/views.ts`):
 - **Sem duplicar:** 1 contagem por visitante, artigo e dia (UTC). A chave é um hash SHA-256 de `sal secreto + dia + IP + user-agent + artigo`; **IP e user-agent nunca são gravados**.
@@ -63,10 +64,14 @@ npm start    # o proxy.conf.json encaminha /api para http://localhost:8787
 ```
 Observação: em desenvolvimento a origem é `http://localhost:4200`, então defina `ALLOWED_ORIGIN` como `http://localhost:4200` no `wrangler.jsonc` local.
 
-## O que ainda não usa o contador
+## Onde as visualizações aparecem
 
-- Com o Sanity, as listas e os cards continuam sem visualizações e **"Mais lidos"** segue oculto; só o artigo aberto mostra o total. A rota `/api/top` já existe para ligar isso depois (decisão pendente).
-- No painel `/admin` a coluna de visualizações continua "—" pelo mesmo motivo.
+- **Artigo:** o total aparece no cabeçalho e é atualizado depois da visita ser registrada.
+- **Cards e listas:** o navegador consulta os totais em lote (`GET /api/views?slugs=...`, uma requisição por tela).
+- **"Mais lidos" (home) e ordenação "Mais lidos" do feed:** usam `GET /api/top`. A seção só aparece quando há artigos com leituras.
+- **Painel `/admin`:** a coluna de visualizações usa o mesmo ranking (os 100 mais lidos; os demais aparecem com 0).
+
+Importante: as contagens são buscadas **somente no navegador, depois que a página carrega**. O HTML gerado no build não traz números (ficariam velhos até o próximo deploy), então a seção "Mais lidos" e os totais dos cards surgem alguns instantes depois da página. Sem `VIEWS_API_URL` nada disso aparece.
 
 ## Testes
 

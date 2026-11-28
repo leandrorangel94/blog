@@ -1,6 +1,7 @@
 import { DatePipe, DecimalPipe } from '@angular/common';
-import { Component, input } from '@angular/core';
+import { Component, computed, effect, inject, input } from '@angular/core';
 import { MatIcon } from '@angular/material/icon';
+import { ViewsStore } from '../../../core/data/views/views-store';
 import { Post } from '../../../core/models/post.model';
 
 @Component({
@@ -18,10 +19,10 @@ import { Post } from '../../../core/models/post.model';
         <mat-icon class="meta__icon" fontSet="material-symbols-outlined" aria-hidden="true">schedule</mat-icon>
         {{ post().readingTimeMinutes }} min de leitura
       </li>
-      @if (post().views > 0) {
+      @if (views() > 0) {
         <li class="meta__item">
           <mat-icon class="meta__icon" fontSet="material-symbols-outlined" aria-hidden="true">visibility</mat-icon>
-          {{ post().views | number }} {{ post().views === 1 ? 'visualização' : 'visualizações' }}
+          {{ views() | number }} {{ views() === 1 ? 'visualização' : 'visualizações' }}
         </li>
       }
     </ul>
@@ -31,6 +32,15 @@ import { Post } from '../../../core/models/post.model';
 export class PostMeta {
   readonly post = input.required<Post>();
   readonly compact = input(false);
+
+  private readonly store = inject(ViewsStore);
+
+  /** O maior entre o total do artigo e o consultado no navegador (as visualizações só aumentam). */
+  protected readonly views = computed(() => Math.max(this.post().views, this.store.views(this.post().slug) ?? 0));
+
+  constructor() {
+    effect(() => this.store.request(this.post().slug));
+  }
 
   protected dateFormat(): string {
     return this.compact() ? 'd MMM y' : "d 'de' MMMM 'de' y";

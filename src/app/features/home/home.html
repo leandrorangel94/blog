@@ -24,11 +24,11 @@
       </section>
 
       <aside class="grid content-start gap-8" aria-label="Barra lateral">
-        @if (hasViewCounts) {
+        @if (hasViewCounts && popular().length > 0) {
           <section aria-labelledby="populares-titulo">
             <h2 class="home__heading" id="populares-titulo">Mais lidos</h2>
             <div class="grid gap-3">
-              @for (post of d.popular; track post.id) {
+              @for (post of popular(); track post.id) {
                 <app-post-card [post]="post" variant="compact" />
               }
             </div>

@@ -1,15 +1,17 @@
 import { Injectable, inject } from '@angular/core';
-import { Observable, map } from 'rxjs';
+import { Observable, map, of, switchMap } from 'rxjs';
 import { ImageAsset } from '../../models/content.model';
 import { Author, Category, Post, Tag } from '../../models/post.model';
 import { normalize } from '../../utils/content.utils';
 import { AdjacentPosts, Page, PostQuery, PostRepository } from '../post.repository';
 import { DEFAULT_PAGE_SIZE } from '../mock/mock-post.repository';
 import { PtNode, portableTextToBlocks } from './sanity-content.mapper';
+import { COUNTS_BATCH_MAX, ViewCounter } from '../views/view-counter';
 import { SanityClient } from './sanity.client';
 import {
   ADJACENT,
   BY_SLUG,
+  BY_SLUGS,
   CATEGORIES,
   FEATURED,
   LATEST,
@@ -102,41 +104,62 @@ export function mapPost(raw: RawPost): Post {
 export class SanityPostRepository extends PostRepository {
   private readonly client = inject(SanityClient);
 
-  override readonly hasViewCounts = false;
+  private readonly counter = inject(ViewCounter);
+
+  /** Com o contador ativo (VIEWS_API_URL), liga "Mais lidos", a ordenação por leituras e as visualizações nos cards. */
+  override readonly hasViewCounts = this.counter.enabled;
 
   list(query: PostQuery): Observable<Page<Post>> {
     const pageSize = query.pageSize ?? DEFAULT_PAGE_SIZE;
-    if (query.search?.trim()) return this.search(query, pageSize);
+    if (query.search?.trim() || query.sort === 'popular') return this.searchOrRank(query, pageSize);
     const { groq, params } = listQuery(query, pageSize);
     return this.client.fetch<{ items: RawPost[]; total: number }>(groq, params).pipe(
       map(({ items, total }) => {
         const pageCount = Math.max(1, Math.ceil(total / pageSize));
         // Página fora do intervalo devolve lista vazia: o componente mostra "nenhum resultado".
-        return { items: items.map(mapPost), total, page: Math.min(Math.max(1, query.page ?? 1), pageCount), pageCount };
+        const page = Math.min(Math.max(1, query.page ?? 1), pageCount);
+        return { items: items.map(mapPost), total, page, pageCount };
       }),
     );
   }
 
-  /** Busca sem acento e sem diferença de maiúsculas: todos os termos precisam aparecer no título, resumo ou corpo. */
-  private search(query: PostQuery, pageSize: number): Observable<Page<Post>> {
+  /**
+   * Busca sem acento e sem diferença de maiúsculas (todos os termos precisam aparecer no título, resumo ou corpo)
+   * e/ou ordenação por mais lidos. Examina os candidatos no navegador (limite em SEARCH_CANDIDATE_LIMIT).
+   */
+  private searchOrRank(query: PostQuery, pageSize: number): Observable<Page<Post>> {
     const terms = normalize(query.search ?? '')
-      .split(/s+/)
+      .split(/\s+/)
       .filter(Boolean);
     const { groq, params } = searchQuery(query);
     return this.client.fetch<RawPost[]>(groq, params).pipe(
-      map((candidates) => {
-        const matches = candidates.filter((raw) => {
-          const text = normalize(`${raw.title} ${raw.summary} ${raw.searchText ?? ''}`);
-          return terms.every((term) => text.includes(term));
-        });
-        const pageCount = Math.max(1, Math.ceil(matches.length / pageSize));
-        const page = Math.min(Math.max(1, query.page ?? 1), pageCount);
-        return {
-          items: matches.slice((page - 1) * pageSize, page * pageSize).map(mapPost),
-          total: matches.length,
-          page,
-          pageCount,
-        };
+      switchMap((candidates) => {
+        const matches = candidates
+          .filter((raw) => {
+            const text = normalize(`${raw.title} ${raw.summary} ${raw.searchText ?? ''}`);
+            return terms.every((term) => text.includes(term));
+          })
+          .map(mapPost);
+        const ordered$ = query.sort === 'popular' ? this.rankByViews(matches) : of(matches);
+        return ordered$.pipe(
+          switchMap((ordered) => {
+            const pageCount = Math.max(1, Math.ceil(ordered.length / pageSize));
+            const page = Math.min(Math.max(1, query.page ?? 1), pageCount);
+            return of({ items: ordered.slice((page - 1) * pageSize, page * pageSize), total: ordered.length, page, pageCount });
+          }),
+        );
+      }),
+    );
+  }
+
+  /** Ordena do mais lido para o menos lido (empate: o mais recente primeiro), com os totais do ranking. */
+  private rankByViews(posts: readonly Post[]): Observable<Post[]> {
+    return this.counter.top(COUNTS_BATCH_MAX).pipe(
+      map((top) => {
+        const views = new Map(top.map((entry) => [entry.slug, entry.views]));
+        return posts
+          .map((post) => ({ ...post, views: views.get(post.slug) ?? 0 }))
+          .sort((x, y) => y.views - x.views || y.publishedAt.localeCompare(x.publishedAt));
       }),
     );
   }
@@ -150,8 +173,25 @@ export class SanityPostRepository extends PostRepository {
   }
 
   popular(limit: number): Observable<readonly Post[]> {
-    // Sem contador no CMS (Etapa 7), o mais próximo disponível são os mais recentes.
-    return this.client.fetch<RawPost[]>(LATEST, { limit }).pipe(map((items) => items.map(mapPost)));
+    if (!this.counter.enabled) {
+      // Sem contador, o mais próximo disponível são os mais recentes (a interface esconde a seção).
+      return this.client.fetch<RawPost[]>(LATEST, { limit }).pipe(map((items) => items.map(mapPost)));
+    }
+    return this.counter.top(limit).pipe(
+      switchMap((top) => {
+        if (top.length === 0) return of([]);
+        return this.client.fetch<RawPost[]>(BY_SLUGS, { slugs: top.map((entry) => entry.slug) }).pipe(
+          map((items) => {
+            const views = new Map(top.map((entry) => [entry.slug, entry.views]));
+            return items
+              .map(mapPost)
+              .map((post) => ({ ...post, views: views.get(post.slug) ?? 0 }))
+              .sort((x, y) => y.views - x.views || y.publishedAt.localeCompare(x.publishedAt))
+              .slice(0, limit);
+          }),
+        );
+      }),
+    );
   }
 
   related(post: Post, limit: number): Observable<readonly Post[]> {

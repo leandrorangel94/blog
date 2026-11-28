@@ -124,6 +124,40 @@ describe('Worker do contador de visualizações', () => {
     expect((await call(new Request(`${ORIGIN}/api/views/a`, { method: 'DELETE' }))).status).toBe(405);
   });
 
+  describe('consulta em lote e ranking', () => {
+    const get = (path: string) => call(new Request(`${ORIGIN}${path}`));
+
+    it('devolve as visualizações de vários artigos (0 para os sem registro)', async () => {
+      await call(post('a'));
+      await call(post('b', { 'cf-connecting-ip': '203.0.113.8' }));
+      await call(post('a', { 'cf-connecting-ip': '203.0.113.8' }));
+      const response = await get('/api/views?slugs=a,b,c,a');
+      expect(response.status).toBe(200);
+      expect(await body(response)).toEqual({ views: { a: 2, b: 1, c: 0 } });
+    });
+
+    it.each(['', 'a,,B', 'a,../x', 'x'.repeat(121)])('recusa slugs inválidos (%s)', async (slugs) => {
+      expect((await get(`/api/views?slugs=${encodeURIComponent(slugs)}`)).status).toBe(400);
+    });
+
+    it('recusa mais de 100 artigos por consulta', async () => {
+      const many = Array.from({ length: 101 }, (_, i) => `s${i}`).join(',');
+      expect((await get(`/api/views?slugs=${many}`)).status).toBe(400);
+      const ok = Array.from({ length: 100 }, (_, i) => `s${i}`).join(',');
+      expect((await get(`/api/views?slugs=${ok}`)).status).toBe(200);
+    });
+
+    it('ranking aceita até 100 itens e ordena do mais lido para o menos lido', async () => {
+      await call(post('pouco'));
+      await call(post('muito'));
+      await call(post('muito', { 'cf-connecting-ip': '203.0.113.9' }));
+      const response = await get('/api/top?limit=500');
+      expect(response.status).toBe(200);
+      const { items } = (await body(response)) as { items: { slug: string; views: number }[] };
+      expect(items.map((i) => i.slug)).toEqual(['muito', 'pouco']);
+    });
+  });
+
   describe('arquivos estáticos e fallback', () => {
     /** Simula o Workers Assets: só "/" e "/artigos" e a casca do Angular existem. */
     const assets = (redirectShell = false) => ({

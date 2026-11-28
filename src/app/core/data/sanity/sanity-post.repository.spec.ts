@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { evaluate, parse } from 'groq-js';
 import { Observable, firstValueFrom, from } from 'rxjs';
 import { GroqParams, SanityClient } from './sanity.client';
+import { DisabledViewCounter, TopEntry, ViewCounter } from '../views/view-counter';
 import { SanityAdminRepository } from './sanity-admin.repository';
 import { SanityPostRepository } from './sanity-post.repository';
 
@@ -85,7 +86,12 @@ describe('SanityPostRepository (consultas GROQ reais sobre fixture)', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [{ provide: SanityClient, useClass: GroqTestClient }, SanityPostRepository, SanityAdminRepository],
+      providers: [
+        { provide: SanityClient, useClass: GroqTestClient },
+        { provide: ViewCounter, useClass: DisabledViewCounter },
+        SanityPostRepository,
+        SanityAdminRepository,
+      ],
     });
     repo = TestBed.inject(SanityPostRepository);
   });
@@ -195,5 +201,77 @@ describe('SanityPostRepository (consultas GROQ reais sobre fixture)', () => {
     expect(categories.find((c) => c.slug === 'desenvolvimento')?.postCount).toBe(2);
     const tags = await run(repo.tags());
     expect(tags.find((t) => t.slug === 'angular')?.postCount).toBe(2);
+  });
+});
+
+/** Contador de teste: totais fixos, sem rede. */
+class FakeViewCounter extends ViewCounter {
+  readonly enabled = true;
+  constructor(private readonly totals: Record<string, number>) {
+    super();
+  }
+  hit(): Observable<number | null> {
+    return from(Promise.resolve(null));
+  }
+  counts(slugs: readonly string[]): Observable<Readonly<Record<string, number>>> {
+    return from(Promise.resolve(Object.fromEntries(slugs.filter((s) => s in this.totals).map((s) => [s, this.totals[s]]))));
+  }
+  top(limit: number): Observable<readonly TopEntry[]> {
+    const entries = Object.entries(this.totals)
+      .map(([slug, views]) => ({ slug, views }))
+      .filter((e) => e.views > 0)
+      .sort((x, y) => y.views - x.views);
+    return from(Promise.resolve(entries.slice(0, limit)));
+  }
+}
+
+describe('SanityPostRepository com contador de visualizações ativo', () => {
+  let repo: SanityPostRepository;
+  const run = <T>(o: Observable<T>) => firstValueFrom(o);
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: SanityClient, useClass: GroqTestClient },
+        { provide: ViewCounter, useValue: new FakeViewCounter({ tipografia: 30, signals: 7 }) },
+        SanityPostRepository,
+        SanityAdminRepository,
+      ],
+    });
+    repo = TestBed.inject(SanityPostRepository);
+  });
+
+  it('liga os recursos de visualização', () => {
+    expect(repo.hasViewCounts).toBe(true);
+  });
+
+  it('mais lidos vem em ordem de leituras e ignora artigos sem leitura', async () => {
+    const popular = await run(repo.popular(4));
+    expect(popular.map((p) => [p.slug, p.views])).toEqual([
+      ['tipografia', 30],
+      ['signals', 7],
+    ]);
+  });
+
+  it('mais lidos respeita o limite', async () => {
+    expect((await run(repo.popular(1))).map((p) => p.slug)).toEqual(['tipografia']);
+  });
+
+  it('ordenação por mais lidos no feed, com paginação e filtros', async () => {
+    const all = await run(repo.list({ sort: 'popular' }));
+    expect(all.items.map((p) => p.slug)).toEqual(['tipografia', 'signals', 'ts-estrito']);
+    expect(all.items.map((p) => p.views)).toEqual([30, 7, 0]);
+    const page2 = await run(repo.list({ sort: 'popular', pageSize: 2, page: 2 }));
+    expect(page2.items.map((p) => p.slug)).toEqual(['ts-estrito']);
+    const filtered = await run(repo.list({ sort: 'popular', tag: 'typescript' }));
+    expect(filtered.items.map((p) => p.slug)).toEqual(['signals', 'ts-estrito']);
+  });
+
+  it('painel admin usa o ranking na coluna de visualizações', async () => {
+    const items = await run(TestBed.inject(SanityAdminRepository).list());
+    const views = Object.fromEntries(items.map((p) => [p.slug, p.views]));
+    expect(views['tipografia']).toBe(30);
+    expect(views['signals']).toBe(7);
+    expect(views['ts-estrito']).toBe(0);
   });
 });

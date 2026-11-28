@@ -1,10 +1,11 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, afterNextRender, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import { SITE } from '../../core/config/site.config';
 import { IS_DEMO_DATA } from '../../core/data/data-source';
 import { PostRepository } from '../../core/data/post.repository';
+import { Post } from '../../core/models/post.model';
 import { PostCard } from '../../shared/components/post-card/post-card';
 
 const RECENT_COUNT = 6;
@@ -23,11 +24,19 @@ export class Home {
     ? 'Conteúdo de exemplo (mock) para validar o layout. Os artigos reais virão do CMS.'
     : SITE.tagline;
 
+  /** "Mais lidos": só no navegador, depois da hidratação (o HTML gerado no build não traz contagens). */
+  protected readonly popular = signal<readonly Post[]>([]);
+
+  constructor() {
+    afterNextRender(() => {
+      if (this.hasViewCounts) this.repository.popular(4).subscribe((posts) => this.popular.set(posts));
+    });
+  }
+
   protected readonly data = toSignal(
     forkJoin({
       featured: this.repository.featured(),
       recent: this.repository.list({ pageSize: RECENT_COUNT + 1 }),
-      popular: this.repository.popular(4),
       categories: this.repository.categories(),
       tags: this.repository.tags(),
     }),
