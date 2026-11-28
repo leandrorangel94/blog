@@ -21,7 +21,7 @@ import { Post } from '../../../core/models/post.model';
       @if (post().views > 0) {
         <li class="meta__item">
           <mat-icon class="meta__icon" fontSet="material-symbols-outlined" aria-hidden="true">visibility</mat-icon>
-          {{ post().views | number }} visualizações
+          {{ post().views | number }} {{ post().views === 1 ? 'visualização' : 'visualizações' }}
         </li>
       }
     </ul>
