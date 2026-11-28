@@ -4,7 +4,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { Meta } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
-import { startWith } from 'rxjs';
+import { EMPTY, catchError, startWith } from 'rxjs';
 import { studioCreatePostUrl, studioEditPostUrl, studioHomeUrl } from '../../../core/config/studio-links';
 import { AdminRepository } from '../../../core/data/admin.repository';
 import { AdminPostStatus } from '../../../core/models/admin.model';
@@ -35,7 +35,16 @@ export class Dashboard {
   protected readonly editUrl = studioEditPostUrl;
   protected readonly statusLabel = STATUS_LABEL;
 
-  protected readonly posts = toSignal(this.repository.list());
+  /** true quando a lista não pôde ser carregada (rede, CORS do Sanity etc.). */
+  protected readonly failed = signal(false);
+  protected readonly posts = toSignal(
+    this.repository.list().pipe(
+      catchError(() => {
+        this.failed.set(true);
+        return EMPTY;
+      }),
+    ),
+  );
   protected readonly status = signal<StatusFilter>('all');
   protected readonly search = new FormControl('', { nonNullable: true });
   private readonly term = toSignal(this.search.valueChanges.pipe(startWith('')), { initialValue: '' });

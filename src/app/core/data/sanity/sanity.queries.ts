@@ -31,33 +31,35 @@ const ORDER: Readonly<Record<PostSort, string>> = {
   popular: 'publishedAt desc',
 };
 
-const FILTER =
+const BASE_FILTER =
   `${PUBLISHED}` +
   ` && (!defined($category) || category->slug.current == $category)` +
-  ` && (!defined($tag) || $tag in tags[]->slug.current)` +
-  ` && (!defined($search) || [title, summary, pt::text(content)] match $search)`;
+  ` && (!defined($tag) || $tag in tags[]->slug.current)`;
+
+/** Máximo de artigos examinados por uma busca (a comparação sem acentos é feita no navegador). */
+export const SEARCH_CANDIDATE_LIMIT = 200;
 
 export function listQuery(query: PostQuery, pageSize: number) {
   const page = Math.max(1, query.page ?? 1);
   const from = (page - 1) * pageSize;
-  const terms = (query.search ?? '')
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean)
-    .map((term) => `${term.replace(/[*"\\]/g, '')}*`);
 
   return {
     groq: `{
-      "items": *[${FILTER}] | order(${ORDER[query.sort ?? 'recent']}) [$from...$to] ${POST_CARD},
-      "total": count(*[${FILTER}])
+      "items": *[${BASE_FILTER}] | order(${ORDER[query.sort ?? 'recent']}) [$from...$to] ${POST_CARD},
+      "total": count(*[${BASE_FILTER}])
     }`,
-    params: {
-      category: query.category ?? null,
-      tag: query.tag ?? null,
-      search: terms.length ? terms : null,
-      from,
-      to: from + pageSize,
-    },
+    params: { category: query.category ?? null, tag: query.tag ?? null, from, to: from + pageSize },
+  };
+}
+
+/**
+ * Busca: o `match` do GROQ não ignora acentos ("TÉSTE" não acha "Teste"), então trazemos os candidatos
+ * (já filtrados por categoria/tag) com o texto do artigo e comparamos sem acentos no navegador.
+ */
+export function searchQuery(query: PostQuery) {
+  return {
+    groq: `*[${BASE_FILTER}] | order(${ORDER[query.sort ?? 'recent']}) [0...${SEARCH_CANDIDATE_LIMIT}] { ${REFERENCES}, "searchText": pt::text(content) }`,
+    params: { category: query.category ?? null, tag: query.tag ?? null },
   };
 }
 

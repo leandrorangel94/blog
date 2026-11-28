@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 import { ImageAsset } from '../../models/content.model';
 import { Author, Category, Post, Tag } from '../../models/post.model';
+import { normalize } from '../../utils/content.utils';
 import { AdjacentPosts, Page, PostQuery, PostRepository } from '../post.repository';
 import { DEFAULT_PAGE_SIZE } from '../mock/mock-post.repository';
 import { PtNode, portableTextToBlocks } from './sanity-content.mapper';
@@ -16,6 +17,7 @@ import {
   SLUGS,
   TAGS,
   listQuery,
+  searchQuery,
 } from './sanity.queries';
 
 /** Formato bruto retornado pelas consultas GROQ (ver sanity.queries.ts). */
@@ -46,6 +48,8 @@ interface RawPost {
   readonly textLength?: number | null;
   readonly content?: readonly PtNode[] | null;
   readonly gallery?: readonly RawImage[] | null;
+  /** Só nas buscas: texto do corpo para comparação sem acentos. */
+  readonly searchText?: string | null;
 }
 
 const WORDS_PER_MINUTE = 200;
@@ -102,12 +106,37 @@ export class SanityPostRepository extends PostRepository {
 
   list(query: PostQuery): Observable<Page<Post>> {
     const pageSize = query.pageSize ?? DEFAULT_PAGE_SIZE;
+    if (query.search?.trim()) return this.search(query, pageSize);
     const { groq, params } = listQuery(query, pageSize);
     return this.client.fetch<{ items: RawPost[]; total: number }>(groq, params).pipe(
       map(({ items, total }) => {
         const pageCount = Math.max(1, Math.ceil(total / pageSize));
         // Página fora do intervalo devolve lista vazia: o componente mostra "nenhum resultado".
         return { items: items.map(mapPost), total, page: Math.min(Math.max(1, query.page ?? 1), pageCount), pageCount };
+      }),
+    );
+  }
+
+  /** Busca sem acento e sem diferença de maiúsculas: todos os termos precisam aparecer no título, resumo ou corpo. */
+  private search(query: PostQuery, pageSize: number): Observable<Page<Post>> {
+    const terms = normalize(query.search ?? '')
+      .split(/s+/)
+      .filter(Boolean);
+    const { groq, params } = searchQuery(query);
+    return this.client.fetch<RawPost[]>(groq, params).pipe(
+      map((candidates) => {
+        const matches = candidates.filter((raw) => {
+          const text = normalize(`${raw.title} ${raw.summary} ${raw.searchText ?? ''}`);
+          return terms.every((term) => text.includes(term));
+        });
+        const pageCount = Math.max(1, Math.ceil(matches.length / pageSize));
+        const page = Math.min(Math.max(1, query.page ?? 1), pageCount);
+        return {
+          items: matches.slice((page - 1) * pageSize, page * pageSize).map(mapPost),
+          total: matches.length,
+          page,
+          pageCount,
+        };
       }),
     );
   }

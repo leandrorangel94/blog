@@ -80,6 +80,11 @@
     } @else {
       <p class="dash__empty">Nenhum artigo encontrado.</p>
     }
+  } @else if (failed()) {
+    <p class="dash__empty" role="alert">
+      Não foi possível carregar os artigos. Confira a conexão e se o endereço deste site está em 
+      <strong>API → CORS origins</strong> no painel do Sanity (docs/CONFIGURACAO-CMS.md).
+    </p>
   } @else {
     <p class="dash__empty" role="status">Carregando…</p>
   }

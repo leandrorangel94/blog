@@ -113,6 +113,25 @@ describe('SanityPostRepository (consultas GROQ reais sobre fixture)', () => {
     expect((await run(repo.list({ search: 'inexistente' }))).total).toBe(0);
   });
 
+  it('busca ignora acentos e maiúsculas (o match do GROQ não ignora)', async () => {
+    expect((await run(repo.list({ search: 'TÍPOGRÁFIA' }))).items.map((p) => p.slug)).toEqual(['tipografia']);
+    expect((await run(repo.list({ search: 'sóbre FÔNTES' }))).items.map((p) => p.slug)).toEqual(['tipografia']);
+    expect((await run(repo.list({ search: 'estrito' }))).items.map((p) => p.slug)).toEqual(['ts-estrito']);
+  });
+
+  it('busca exige todos os termos e respeita categoria e paginação', async () => {
+    expect((await run(repo.list({ search: 'tipografia angular' }))).total).toBe(0);
+    expect((await run(repo.list({ search: 'e', category: 'design' }))).items.map((p) => p.slug)).toEqual(['tipografia']);
+    const page = await run(repo.list({ search: 'e', pageSize: 1, page: 2 }));
+    expect(page.items.length).toBe(1);
+    expect(page.pageCount).toBeGreaterThan(1);
+  });
+
+  it('busca não retorna artigo agendado nem sem slug', async () => {
+    expect((await run(repo.list({ search: 'agendado' }))).total).toBe(0);
+    expect((await run(repo.list({ search: 'sem slug' }))).total).toBe(0);
+  });
+
   it('ordena do mais antigo', async () => {
     expect((await run(repo.list({ sort: 'oldest' }))).items[0].slug).toBe('ts-estrito');
   });

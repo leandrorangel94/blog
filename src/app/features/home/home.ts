@@ -2,6 +2,8 @@ import { Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
+import { SITE } from '../../core/config/site.config';
+import { IS_DEMO_DATA } from '../../core/data/data-source';
 import { PostRepository } from '../../core/data/post.repository';
 import { PostCard } from '../../shared/components/post-card/post-card';
 
@@ -16,6 +18,10 @@ const RECENT_COUNT = 6;
 export class Home {
   private readonly repository = inject(PostRepository);
   protected readonly hasViewCounts = this.repository.hasViewCounts;
+  /** Texto de apoio do topo: aviso só no modo demonstração; com o CMS, o slogan do site. */
+  protected readonly lead = IS_DEMO_DATA
+    ? 'Conteúdo de exemplo (mock) para validar o layout. Os artigos reais virão do CMS.'
+    : SITE.tagline;
 
   protected readonly data = toSignal(
     forkJoin({

@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { throwError } from 'rxjs';
 import { AdminRepository } from '../../../core/data/admin.repository';
 import { MockAdminRepository } from '../../../core/data/mock/mock-admin.repository';
 import { Dashboard } from './dashboard';
@@ -61,5 +62,15 @@ describe('Dashboard (painel do editor)', () => {
     expect(document.head.querySelector('meta[name="robots"]')?.getAttribute('content')).toContain('noindex');
     fixture.destroy();
     expect(document.head.querySelector('meta[name="robots"]')).toBeNull();
+  });
+
+  it('avisa quando a lista não carrega (em vez de ficar em "Carregando…")', async () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [provideRouter([]), { provide: AdminRepository, useValue: { list: () => throwError(() => new Error('CORS')) } }],
+    });
+    const el = (await render()).nativeElement as HTMLElement;
+    expect(el.querySelector('[role="alert"]')?.textContent).toContain('CORS origins');
+    expect(el.textContent).not.toContain('Carregando');
   });
 });
