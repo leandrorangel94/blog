@@ -15,7 +15,11 @@ import { Logo } from '../../../shared/components/logo/logo';
         </div>
         <nav class="footer__nav" aria-label="Rodapé">
           @for (item of links; track item.path) {
-            <a class="footer__link" [routerLink]="item.path">{{ item.label }}</a>
+            @if (item.file) {
+              <a class="footer__link" [href]="item.path">{{ item.label }}</a>
+            } @else {
+              <a class="footer__link" [routerLink]="item.path">{{ item.label }}</a>
+            }
           }
         </nav>
       </div>

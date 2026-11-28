@@ -1,6 +1,8 @@
 export interface NavItem {
   readonly label: string;
   readonly path: string;
+  /** Arquivo estático (ex.: rss.xml): abre com link comum, sem passar pelo roteador do Angular. */
+  readonly file?: boolean;
 }
 
 export interface SiteConfig {
@@ -22,6 +24,6 @@ export const SITE: SiteConfig = {
   ],
   footerLinks: [
     { label: 'Política de privacidade', path: '/privacidade' },
-    { label: 'RSS', path: '/rss.xml' },
+    { label: 'RSS', path: '/rss.xml', file: true },
   ],
 };
