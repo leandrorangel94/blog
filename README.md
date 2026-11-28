@@ -58,6 +58,7 @@ O Angular lê o conteúdo publicado pela API CDN pública do Sanity, sem token. 
 | `/artigo/:slug` | Artigo com sumário, relacionados e anterior/próximo |
 | `/admin` | Painel do editor (resumo + atalhos para o Studio; `noindex`, só no navegador) |
 | `/categorias`, `/tags` | Listagens (`/categorias/:slug` e `/tags/:slug` redirecionam ao feed filtrado) |
+| `/sobre`, `/contato`, `/privacidade` | Páginas institucionais, editadas no Studio como documento **Página** (veja [docs/CONFIGURACAO-CMS.md](docs/CONFIGURACAO-CMS.md)) |
 
 ## Dados
 Toda a interface lê dados pelo contrato `PostRepository`. Com o CMS configurado usa `SanityPostRepository` (consultas GROQ em `core/data/sanity/`); sem ele, `MockPostRepository` (⚠️ **dados de exemplo**, com aviso na página). O conteúdo é JSON estruturado (Portable Text → blocos do blog), renderizado por componentes, sem `innerHTML`. Cada artigo é prerenderizado como HTML estático no build.
@@ -73,7 +74,7 @@ Toda a interface lê dados pelo contrato `PostRepository`. Com o CMS configurado
 Botões para X, LinkedIn, Facebook, WhatsApp, **copiar link** e, em navegadores que oferecem, o compartilhamento nativo. São apenas links (sem scripts de terceiros nem rastreadores) e abrem em nova aba com `noopener noreferrer`.
 
 ## Visualizações
-Contador em Cloudflare Worker + D1, com dedupe diário, filtro de robôs, limite por IP e checagem de origem. **O código e os testes existem, mas ainda não foi executado em uma conta Cloudflare**; sem `VIEWS_API_URL` o contador fica desligado (nada é simulado). Passo a passo em [docs/CONTADOR-VISUALIZACOES.md](docs/CONTADOR-VISUALIZACOES.md).
+Contador em Cloudflare Worker + D1, com dedupe diário, filtro de robôs, limite por IP e checagem de origem. Alimenta o total do artigo, os cards, **"Mais lidos"** e a ordenação por leituras; os números são buscados no navegador, depois da página carregar. Sem `VIEWS_API_URL` o contador fica desligado (nada é simulado). Detalhes em [docs/CONTADOR-VISUALIZACOES.md](docs/CONTADOR-VISUALIZACOES.md).
 
 ## Destaque de código
 Blocos de código são coloridos por um tokenizador próprio (`core/utils/highlight.utils.ts`, sem dependências, também no prerender). Linguagens: TypeScript/JavaScript (e família C), Python, shell, JSON, HTML/XML, CSS/SCSS, SQL e YAML; as demais aparecem sem cor.

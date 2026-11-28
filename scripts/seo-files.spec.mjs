@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildRobots, buildRss, buildSitemap, escapeXml, extractJsonLd, toPostEntry } from './seo-files.mjs';
+import { PAGE_PATHS, buildRobots, buildRss, buildSitemap, escapeXml, extractJsonLd, toPostEntry } from './seo-files.mjs';
 
 const html = (json) => `<html><head><script id="seo-json-ld" type="application/ld+json">${json}</script></head></html>`;
 const post = { '@type': 'BlogPosting', headline: 'A & B <tags>', description: 'Resumo', datePublished: '2026-10-01T10:00:00Z', dateModified: '2026-10-05T10:00:00Z', articleSection: 'Dev' };
@@ -45,5 +45,13 @@ describe('seo-files', () => {
     const robots = buildRobots(site.url);
     expect(robots).toContain('Disallow: /admin');
     expect(robots).toContain('Sitemap: https://exemplo.com/sitemap.xml');
+  });
+
+  it('sitemap inclui as páginas institucionais informadas e nenhuma outra', () => {
+    const xml = buildSitemap(site.url, [], ['/sobre', '/privacidade']);
+    expect(xml).toContain('<loc>https://exemplo.com/sobre</loc>');
+    expect(xml).toContain('<loc>https://exemplo.com/privacidade</loc>');
+    expect(xml).not.toContain('/contato');
+    expect(PAGE_PATHS).toEqual(['/sobre', '/contato', '/privacidade']);
   });
 });

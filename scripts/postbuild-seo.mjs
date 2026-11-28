@@ -2,7 +2,7 @@
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildRobots, buildRss, buildSitemap, extractJsonLd, toPostEntry } from './seo-files.mjs';
+import { PAGE_PATHS, buildRobots, buildRss, buildSitemap, extractJsonLd, toPostEntry } from './seo-files.mjs';
 import { buildHeadersFile, inlineScriptHashes, originOf } from './security-headers.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -31,10 +31,17 @@ const posts = slugs
   .filter((post) => post !== null);
 
 const site = { name: String(website.name), url: siteUrl, description: String(website.description ?? '') };
-writeFileSync(resolve(browserDir, 'sitemap.xml'), buildSitemap(siteUrl, posts));
+// Páginas institucionais: só as que existem de fato (HTML gerado e sem noindex).
+const publishedPages = PAGE_PATHS.filter((path) => {
+  const file = resolve(browserDir, path.slice(1), 'index.html');
+  if (!existsSync(file)) return false;
+  const robots = /<meta\b[^>]*\bname="robots"[^>]*>/i.exec(readFileSync(file, 'utf8'));
+  return !robots || !/noindex/i.test(robots[0]);
+});
+writeFileSync(resolve(browserDir, 'sitemap.xml'), buildSitemap(siteUrl, posts, publishedPages));
 writeFileSync(resolve(browserDir, 'rss.xml'), buildRss(site, posts));
 writeFileSync(resolve(browserDir, 'robots.txt'), buildRobots(siteUrl));
-console.log(`[seo] sitemap.xml, rss.xml e robots.txt gerados (${posts.length} artigos, ${siteUrl}).`);
+console.log(`[seo] sitemap.xml, rss.xml e robots.txt gerados (${posts.length} artigos, ${publishedPages.length} páginas, ${siteUrl}).`);
 
 // Cabeçalhos de segurança (CSP por hash dos scripts inline de todas as páginas prerenderizadas).
 function htmlFiles(dir) {

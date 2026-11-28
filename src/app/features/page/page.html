@@ -1,0 +1,13 @@
+@if (page(); as p) {
+  <article class="page">
+    <header class="page__header">
+      <h1 class="page__title">{{ p.title }}</h1>
+      <p class="page__updated">
+        Atualizado em <time [attr.datetime]="p.updatedAt">{{ p.updatedAt | date: "d 'de' MMMM 'de' y" }}</time>
+      </p>
+    </header>
+    <app-article-body [content]="p.content" />
+  </article>
+} @else if (page() === null) {
+  <app-not-found />
+}

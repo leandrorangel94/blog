@@ -40,6 +40,25 @@ export const routes: Routes = [
     title: 'Painel do editor',
     loadComponent: () => import('./features/admin/dashboard/dashboard').then((m) => m.Dashboard),
   },
+  // Páginas institucionais: o conteúdo vem do documento "Página" do CMS (slug = data.slug).
+  {
+    path: 'sobre',
+    title: 'Sobre',
+    data: { slug: 'sobre' },
+    loadComponent: () => import('./features/page/page').then((m) => m.Page),
+  },
+  {
+    path: 'contato',
+    title: 'Contato',
+    data: { slug: 'contato' },
+    loadComponent: () => import('./features/page/page').then((m) => m.Page),
+  },
+  {
+    path: 'privacidade',
+    title: 'Política de privacidade',
+    data: { slug: 'privacidade' },
+    loadComponent: () => import('./features/page/page').then((m) => m.Page),
+  },
   {
     path: '**',
     title: 'Página não encontrada',

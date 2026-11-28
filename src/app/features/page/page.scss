@@ -1,0 +1,20 @@
+.page {
+  max-width: 46rem;
+
+  &__header {
+    margin-bottom: 1.5rem;
+  }
+
+  &__title {
+    margin: 0 0 0.5rem;
+    font-family: var(--blog-font-serif);
+    font-size: clamp(2rem, 5vw, 2.75rem);
+    line-height: 1.15;
+  }
+
+  &__updated {
+    margin: 0;
+    color: var(--blog-text-muted);
+    font-size: 0.875rem;
+  }
+}

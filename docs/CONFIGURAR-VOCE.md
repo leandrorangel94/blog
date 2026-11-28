@@ -48,8 +48,8 @@ Guia detalhado: [DEPLOY.md](DEPLOY.md).
 
 ## Parte C — Decisões suas
 
-- [ ] **C1. Páginas Sobre, Contato e Privacidade:** os links existem no menu e hoje dão 404. Você me passa os textos (ou diz que quer removê-los do menu). A de **Privacidade** é recomendada por causa das fontes do Google e do contador (LGPD).
-- [ ] **C2. "Mais lidos" e visualizações nos cards com Sanity:** ligar a rota `/api/top` do contador à home? (Sim/Não)
+- [ ] **C1. Páginas Sobre, Contato e Privacidade (rascunhos prontos, falta revisar e publicar):** os links existem no menu e hoje dão 404. Você me passa os textos (ou diz que quer removê-los do menu). A de **Privacidade** é recomendada por causa das fontes do Google e do contador (LGPD).
+- [x] **C2. "Mais lidos" e visualizações nos cards com Sanity:** feito (precisa do deploy para valer no site).
 - [ ] **C3. Destaque de código:** manter o tokenizador próprio (sem dependências) ou trocar por Shiki (mais preciso, exige instalar o pacote)?
 - [ ] **C4. Fontes do Google:** manter (simples) ou hospedar localmente (mais privacidade, mais trabalho)?
 - [ ] **C5. Newsletter, comentários e analytics:** nenhum foi implementado. Se quiser algum, escolha a opção gratuita em [INTEGRACOES.md](INTEGRACOES.md) e aprove (cada um exige conta de terceiro e ajuste de CSP).

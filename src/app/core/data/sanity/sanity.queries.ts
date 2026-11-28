@@ -82,4 +82,12 @@ export const TAGS = `*[_type == "tag" && defined(slug.current)] | order(name asc
   "postCount": count(*[${PUBLISHED} && references(^._id)])
 }`;
 export const SLUGS = `*[${PUBLISHED}].slug.current`;
+/** Artigos pelos slugs (usado pelo ranking de mais lidos). */
+export const BY_SLUGS = `*[${PUBLISHED} && slug.current in $slugs] ${POST_CARD}`;
 export const LATEST = `*[${PUBLISHED}] | order(publishedAt desc) [0...$limit] ${POST_CARD}`;
+
+/** Página institucional publicada, com o corpo (imagens com URL e dimensões). */
+export const PAGE_BY_SLUG = `*[_type == "page" && defined(slug.current) && slug.current == $slug][0] {
+  "id": _id, title, "slug": slug.current, metaDescription, "updatedAt": _updatedAt,
+  "content": content[]{ ..., _type == "image" => { alt, caption, "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height } }
+}`;

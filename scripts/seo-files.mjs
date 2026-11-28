@@ -42,10 +42,13 @@ export function toPostEntry(html, slug, siteUrl) {
 
 const STATIC_PATHS = ['/', '/artigos', '/categorias', '/tags'];
 
-export function buildSitemap(siteUrl, posts) {
+/** Páginas institucionais (Sobre, Contato, Privacidade): entram no sitemap só se foram publicadas (sem noindex). */
+export const PAGE_PATHS = ['/sobre', '/contato', '/privacidade'];
+
+export function buildSitemap(siteUrl, posts, extraPaths = []) {
   const newest = posts.map((p) => p.updatedAt).filter(Boolean).sort().at(-1);
   const urls = [
-    ...STATIC_PATHS.map((path) => ({ loc: `${siteUrl}${path === '/' ? '/' : path}`, lastmod: newest })),
+    ...[...STATIC_PATHS, ...extraPaths].map((path) => ({ loc: `${siteUrl}${path === '/' ? '/' : path}`, lastmod: newest })),
     ...posts.map((p) => ({ loc: p.url, lastmod: p.updatedAt })),
   ];
   const body = urls

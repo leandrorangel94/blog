@@ -255,3 +255,25 @@ Lista artigos publicados e agendados, com filtros e busca, e links **Editar** e 
 - Blocos de código ainda sem cores (destaque de sintaxe na Etapa 7).
 - "Mais lidos" e ordenar por popularidade dependem do contador da Etapa 7.
 - A pesquisa usa o operador `match` do Sanity (busca por prefixo de palavras, sem correspondência aproximada). Não confirmei se ele ignora acentos, então teste com palavras acentuadas no seu conteúdo.
+
+## Páginas institucionais (Sobre, Contato e Privacidade)
+
+Os links do menu e do rodapé apontam para `/sobre`, `/contato` e `/privacidade`. O conteúdo de cada uma é um documento **Página** no Studio, editado como um artigo (sem mexer no código).
+
+### Importar os rascunhos prontos
+
+O arquivo `studio/seed/paginas-rascunho.ndjson` traz um texto-base das três páginas. Elas entram como **rascunho**: não aparecem no site até você revisar e publicar.
+
+```powershell
+cd studio
+npx sanity dataset import seed/paginas-rascunho.ndjson --dataset production
+```
+
+Depois, no Studio, abra **Página**, e em cada uma:
+
+1. Substitua os trechos marcados com **[PREENCHER ...]** pelos seus dados (apresentação, contato, responsável pelo site) e apague os avisos.
+2. Revise o texto. A página de **Privacidade** descreve o que o site faz hoje (contador de visualizações, Cloudflare, Sanity, Google Fonts e YouTube), mas é um **ponto de partida, não um parecer jurídico**: confira se continua verdadeira quando você mudar algo no site.
+3. Clique em **Publish**.
+
+O `slug` deve ser exatamente `sobre`, `contato` ou `privacidade`. Depois de publicar, o webhook dispara um novo deploy e a página entra no site e no `sitemap.xml`. Enquanto a página não estiver publicada, o endereço mostra "Página não encontrada" (com `noindex`) e fica fora do sitemap.
+
