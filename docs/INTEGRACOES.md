@@ -28,7 +28,7 @@ Serviços externos usados pelo projeto, o que cada um recebe, onde ficam as cred
 
 ## GitHub Actions
 
-`.github/workflows/deploy.yml` roda lint, testes, build e `wrangler deploy`. Dispara em push na `main`, manualmente e por `repository_dispatch` (evento `sanity-publish`) vindo do webhook do Sanity. O fluxo recusa publicar se faltar configuração obrigatória, para nunca subir o modo demonstração.
+`.github/workflows/deploy.yml` roda lint, testes, build e `wrangler deploy`. Dispara em push na `main`, manualmente e pelo webhook do Sanity (API `workflow_dispatch`, com token restrito à permissão Actions). O fluxo recusa publicar se faltar configuração obrigatória, para nunca subir o modo demonstração.
 
 ## Google Fonts
 

@@ -1,5 +1,5 @@
 # Publica o blog na Cloudflare (Workers + assets estáticos + D1).
-# Dispara: push na branch main, botão "Run workflow" e publicação no Sanity (webhook -> repository_dispatch).
+# Dispara: push na branch main, botão "Run workflow" e publicação no Sanity (webhook chama a API workflow_dispatch deste arquivo).
 # Configuração necessária (nada disso fica no código): veja docs/DEPLOY.md e docs/CONFIGURAR-VOCE.md.
 name: Deploy
 

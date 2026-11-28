@@ -42,7 +42,7 @@ Guia detalhado: [DEPLOY.md](DEPLOY.md).
 - [ ] **B8.** No Sanity, em *API → CORS origins*, adicionar o endereço do site (**sem** *Allow credentials*). Sem isto a busca falha no site publicado.
 - [ ] **B9.** Publicar o Studio: `cd studio; npx sanity deploy` e atualizar `SANITY_STUDIO_URL` com o endereço novo.
 - [ ] **B10.** Rodar o workflow em *Actions → Deploy → Run workflow* e abrir o site.
-- [ ] **B11.** Criar o **webhook** de publicação (Sanity → GitHub), com token fine-grained restrito ao repositório (*DEPLOY.md*, seção "Publicar automaticamente").
+- [ ] **B11.** Criar o **webhook** de publicação (Sanity → GitHub), com token fine-grained restrito ao repositório e só com a permissão **Actions** (não escrita no código) (*DEPLOY.md*, seção "Publicar automaticamente").
 
 ➡️ **Avise-me ao terminar B10.** Eu confiro o site publicado: cabeçalhos/CSP reais, contador, rotas `/admin` e 404, sitemap, RSS e imagens de prévia.
 

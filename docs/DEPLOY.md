@@ -57,14 +57,18 @@ Token da Cloudflare: crie em *My Profile → API Tokens*, com o menor escopo pos
 
 ## Publicar automaticamente ao publicar no Sanity
 
-1. No GitHub, crie um **token fine-grained** restrito a este repositório, com permissão de escrita em *Contents* (necessária para `repository_dispatch`). Esse token é um segredo: só vai no webhook do Sanity.
+1. No GitHub, crie um **token fine-grained** (*Settings → Developer settings → Personal access tokens → Fine-grained tokens*):
+   - **Repository access:** *Only select repositories* → este repositório.
+   - **Permissions → Repository permissions → Actions:** *Read and write* (o resto fica sem acesso).
+   - Defina uma expiração e anote para renovar. O token é um segredo: só vai no webhook do Sanity.
+   - Esta permissão só permite disparar o workflow; não permite alterar o código (por isso não usamos `repository_dispatch`, que exigiria escrita em *Contents*).
 2. No Sanity: *API → Webhooks → Create webhook*:
-   - **URL:** `https://api.github.com/repos/SEU-USUARIO/SEU-REPO/dispatches`
+   - **URL:** `https://api.github.com/repos/SEU-USUARIO/SEU-REPO/actions/workflows/deploy.yml/dispatches`
    - **Method:** `POST`
    - **Dataset:** `production`
    - **Trigger on:** Create, Update, Delete
    - **Filter:** `_type in ["post", "author", "category", "tag"]`
-   - **Projection:** `{"event_type": "sanity-publish"}`
+   - **Projection:** `{"ref": "main"}`
    - **Drafts:** desmarcado (só publicações)
    - **HTTP headers:** `Authorization: Bearer SEU_TOKEN`, `Accept: application/vnd.github+json`
 3. Teste publicando um artigo: o workflow *Deploy* deve iniciar. Leva alguns minutos até o site refletir a mudança.
