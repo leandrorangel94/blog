@@ -55,3 +55,6 @@ src/environments/cms.config.ts
 /worker/wrangler.jsonc
 .dev.vars
 .wrangler/
+
+# Rascunhos gerados para importar no Sanity (gerados a partir do .md)
+content/posts/*.ndjson

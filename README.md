@@ -89,9 +89,13 @@ Blocos de código são coloridos por um tokenizador próprio (`core/utils/highli
 | [docs/INTEGRACOES.md](docs/INTEGRACOES.md) | Serviços externos, credenciais e custos |
 | [docs/CONTADOR-VISUALIZACOES.md](docs/CONTADOR-VISUALIZACOES.md) | Worker + D1 |
 | [docs/SEGURANCA-E-ACESSIBILIDADE.md](docs/SEGURANCA-E-ACESSIBILIDADE.md) | Auditoria da Etapa 8 |
+| [docs/PLANO-DE-POSTS.md](docs/PLANO-DE-POSTS.md) | Cronograma de posts e fluxo de publicação (skill `blog-post`) |
+
+## Artigos em Markdown (skill `blog-post`)
+Os artigos podem ser escritos em `content/posts/<slug>.md` (metadados + Markdown) e convertidos em rascunho do Sanity com `node scripts/post-to-ndjson.mjs content/posts/<slug>.md`, que valida categoria (Carreira, Ferramentas, Desenvolvimento ou Design), limites, hierarquia de títulos e blocos de código. A importação e o **Publish** são feitos por você no Studio (`cd studio && npx sanity dataset import ../content/posts/<slug>.ndjson --dataset production --missing`); a imagem de capa é enviada no Studio. A skill `.claude/skills/blog-post/SKILL.md` automatiza o fluxo completo (planejar, pesquisar, escrever, revisar e conferir no ar). Publicação agendada: [docs/DEPLOY.md](docs/DEPLOY.md).
 
 ## Segurança e acessibilidade
-Conteúdo do CMS sem HTML bruto, links validados, CSP por hash de scripts e demais cabeçalhos em `_headers`, ícones reduzidos a ≈5 kB e auditoria de acessibilidade (contraste, nomes, títulos, alvos de toque). Detalhes, limitações e como conferir em [docs/SEGURANCA-E-ACESSIBILIDADE.md](docs/SEGURANCA-E-ACESSIBILIDADE.md). Ao usar um ícone novo, inclua-o em `icon_names` no `src/index.html` (um teste confere).
+Conteúdo do CMS sem HTML bruto, links validados, CSP por hash de scripts e demais cabeçalhos em `_headers`, ícones reduzidos a ≈5 kB e auditoria de acessibilidade (contraste, nomes, títulos, alvos de toque). Detalhes, limitações e como conferir em [docs/SEGURANCA-E-ACESSIBILIDADE.md](docs/SEGURANCA-E-ACESSIBILIDADE.md). Ao usar um ícone novo, inclua-o em `icon_names` de `src/styles/base/_fonts.scss` e gere o arquivo de fonte de novo (um teste confere; veja [docs/INTEGRACOES.md](docs/INTEGRACOES.md)).
 
 ## Tema claro/escuro
 Três modos: **Claro**, **Escuro** e **Sistema** (padrão). A escolha fica no `localStorage` (`blog-theme`) e é aplicada por um script inline no `index.html` antes da primeira pintura. Lógica em `core/services/theme.service.ts`; cores em `styles/abstracts/_tokens.scss` (`light-dark()`).
