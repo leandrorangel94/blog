@@ -4,7 +4,7 @@ html {
   height: 100%;
   color-scheme: light dark; // "sistema" por padrão
   @include mat.theme((
-    color: (primary: mat.$orange-palette, tertiary: mat.$rose-palette),
+    color: (primary: mat.$blue-palette, tertiary: mat.$cyan-palette),
     typography: (plain-family: 'Inter', brand-family: 'Inter'),
     density: 0,
   ));

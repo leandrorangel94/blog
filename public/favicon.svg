@@ -1,12 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Blog">
   <style>
-    .bg { fill: #b4441f; }
+    .bg { fill: #1e3a8a; }
     .b { stroke: #fff; }
-    .dot { fill: #ffd9c7; }
+    .dot { fill: #bfd2ff; }
     @media (prefers-color-scheme: dark) {
-      .bg { fill: #ff9a6b; }
-      .b { stroke: #1a0f0a; }
-      .dot { fill: #8a3a18; }
+      .bg { fill: #8fb4ff; }
+      .b { stroke: #0b1730; }
+      .dot { fill: #1e3a8a; }
     }
   </style>
   <rect class="bg" width="64" height="64" rx="14"/>

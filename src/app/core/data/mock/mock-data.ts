@@ -71,7 +71,7 @@ const seeds: Seed[] = [
       p(LOREM),
       h(2, 'O que são signals'),
       p('Signals guardam um valor e avisam quem depende dele quando ele muda. ', t('Simples', { marks: ['bold'] }), ' e ', t('previsível', { marks: ['italic'] }), '.'),
-      { type: 'image', image: { url: '/mock/cover-1.svg', alt: 'Ilustração abstrata em tons de laranja', caption: 'Imagem de exemplo (mock) com legenda.' } },
+      { type: 'image', image: { url: '/mock/cover-1.svg', alt: 'Ilustração abstrata em tons de azul', caption: 'Imagem de exemplo (mock) com legenda.' } },
       h(2, 'Estado derivado com computed'),
       p('Valores derivados são recalculados somente quando suas dependências mudam.'),
       { type: 'code', language: 'typescript', code: "const count = signal(0);\nconst double = computed(() => count() * 2);\ncount.set(2); // double() === 4" },
