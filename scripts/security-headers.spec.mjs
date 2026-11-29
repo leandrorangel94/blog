@@ -41,4 +41,16 @@ describe('security-headers', () => {
       expect(file).toContain(name);
     }
   });
+
+  it('não depende de domínios externos para estilos e fontes (Google Fonts é hospedado localmente)', () => {
+    const csp = buildCsp({ scriptHashes: [] });
+    expect(csp).toContain("font-src 'self';");
+    expect(csp).not.toContain('googleapis');
+    expect(csp).not.toContain('gstatic');
+  });
+
+  it('fontes têm cache de 30 dias', () => {
+    const file = buildHeadersFile({ scriptHashes: [] });
+    expect(file).toContain('/fonts/*\n  Cache-Control: public, max-age=2592000');
+  });
 });

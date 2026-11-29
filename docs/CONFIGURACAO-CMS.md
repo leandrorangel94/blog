@@ -272,7 +272,7 @@ npx sanity dataset import seed/paginas-rascunho.ndjson --dataset production
 Depois, no Studio, abra **Página**, e em cada uma:
 
 1. Substitua os trechos marcados com **[PREENCHER ...]** pelos seus dados (apresentação, contato, responsável pelo site) e apague os avisos.
-2. Revise o texto. A página de **Privacidade** descreve o que o site faz hoje (contador de visualizações, Cloudflare, Sanity, Google Fonts e YouTube), mas é um **ponto de partida, não um parecer jurídico**: confira se continua verdadeira quando você mudar algo no site.
+2. Revise o texto. A página de **Privacidade** descreve o que o site faz hoje (contador de visualizações, Cloudflare, Sanity e YouTube), mas é um **ponto de partida, não um parecer jurídico**: confira se continua verdadeira quando você mudar algo no site.
 3. Clique em **Publish**.
 
 O `slug` deve ser exatamente `sobre`, `contato` ou `privacidade`. Depois de publicar, o webhook dispara um novo deploy e a página entra no site e no `sitemap.xml`. Enquanto a página não estiver publicada, o endereço mostra "Página não encontrada" (com `noindex`) e fica fora do sitemap.

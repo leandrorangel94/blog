@@ -16,7 +16,7 @@ O build gera `dist/blog/browser/_headers` (Cloudflare Workers Assets/Pages aplic
 
 | Cabeçalho | Valor/efeito |
 |---|---|
-| `Content-Security-Policy` | `script-src 'self'` + **hash SHA-256 de cada script inline** (sem `unsafe-inline` nem `unsafe-eval` em scripts); `object-src 'none'`; `base-uri 'self'`; `frame-ancestors 'none'`; imagens só de `self`, `data:` e `cdn.sanity.io`; `connect-src` só `self`, `*.apicdn.sanity.io` e a API do contador (se for outro domínio); frames só `youtube-nocookie.com`; fontes do Google Fonts |
+| `Content-Security-Policy` | `script-src 'self'` + **hash SHA-256 de cada script inline** (sem `unsafe-inline` nem `unsafe-eval` em scripts); `object-src 'none'`; `base-uri 'self'`; `frame-ancestors 'none'`; imagens só de `self`, `data:` e `cdn.sanity.io`; `connect-src` só `self`, `*.apicdn.sanity.io` e a API do contador (se for outro domínio); frames só `youtube-nocookie.com`; fontes só de `self` (hospedadas no site) |
 | `X-Content-Type-Options` | `nosniff` |
 | `X-Frame-Options` | `DENY` |
 | `Referrer-Policy` | `strict-origin-when-cross-origin` |
@@ -64,10 +64,12 @@ Limitações: não foi feita auditoria com leitor de tela real, nem rodado o Lig
 | JS inicial (Angular + Material) | 541 kB (140 kB transferidos) | igual |
 | Limite de erro do bundle inicial | 1 MB | **750 kB** (aviso em 600 kB) |
 
-- Novo ícone? Acrescente o nome em `icon_names` no `src/index.html` (ordem alfabética). O teste `scripts/icons.spec.mjs` falha se faltar algum.
+- Fontes e ícones são hospedados no site (`public/fonts`), com cache de 30 dias e `preload` das três principais; sem requisições a terceiros.
+- Novo ícone? Acrescente o nome em `icon_names` no `src/styles/base/_fonts.scss` (ordem alfabética) e gere o arquivo de novo (veja `INTEGRACOES.md`). O teste `scripts/icons.spec.mjs` falha se faltar algum.
 - As imagens têm `width`/`height` (sem salto de layout), `loading="lazy"` e a primeira tem `fetchpriority="high"`. As fontes usam `display=swap`; a de ícones usa `block` para não piscar o nome do ícone.
 - O menu de tema usa o `MatMenu` (carrega o *overlay* do CDK no bundle inicial). Trocar por um menu próprio reduziria o JS, mas muda um componente já aprovado; ficou como opção.
-- Não foi medido o Lighthouse; os números acima são de build e de rede local.
+- O Lighthouse oficial não foi executado (não é possível instalá-lo neste ambiente). Foi feita, no lugar, uma **auditoria própria no site servido como na Cloudflare** (`wrangler dev` + build de produção): lang, título e descrição, um único `h1`, hierarquia de títulos, `main`, nomes de links e botões, rótulos de campos, `id` duplicados, alvos de toque ≥ 24 px, **contraste (WCAG AA) em tema claro e escuro** e rolagem horizontal em 375 px. Páginas: início, artigos, categorias, Sobre, Contato, Privacidade, artigo e "não encontrada". Resultado: sem problemas; a única ocorrência foi um conteúdo de página com título H3 logo após o H1 (escolha feita no Studio: use **H2** para as seções).
+- Medições locais da página inicial (rede local, portanto otimistas): LCP ≈ 70 ms, CLS ≈ 0,001, 11 requisições, nenhuma a domínio externo além das imagens do Sanity. Para a nota oficial, rode o Lighthouse e o axe DevTools no site publicado.
 
 ## Testes
 

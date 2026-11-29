@@ -8,7 +8,6 @@ Serviços externos usados pelo projeto, o que cada um recebe, onde ficam as cred
 | **Cloudflare Workers** | Hospedagem do site e da API | Token de API + Account ID | Segredos do GitHub Actions | Plano gratuito — <https://developers.cloudflare.com/workers/platform/pricing/> |
 | **Cloudflare D1** | Banco do contador de visualizações | ID do banco (não é segredo) | Variável `D1_DATABASE_ID` | Plano gratuito — <https://developers.cloudflare.com/d1/platform/pricing/> |
 | **GitHub** (e Actions) | Repositório e build/deploy automático | Token do webhook (fine-grained) | Webhook do Sanity | Gratuito em repositórios públicos; minutos limitados nos privados |
-| **Google Fonts** | Fontes Inter/Lora e ícones | nenhuma | `src/index.html` | Gratuito |
 | **YouTube (nocookie)** | Vídeos incorporados em artigos | nenhuma | `ArticleBody` | Gratuito |
 
 ## Sanity
@@ -30,9 +29,11 @@ Serviços externos usados pelo projeto, o que cada um recebe, onde ficam as cred
 
 `.github/workflows/deploy.yml` roda lint, testes, build e `wrangler deploy`. Dispara em push na `main`, manualmente e pelo webhook do Sanity (API `workflow_dispatch`, com token restrito à permissão Actions). O fluxo recusa publicar se faltar configuração obrigatória, para nunca subir o modo demonstração.
 
-## Google Fonts
+## Fontes e ícones (hospedados no próprio site)
 
-As fontes são carregadas de `fonts.googleapis.com`/`fonts.gstatic.com` (permitidos na CSP). O visitante faz requisições a esses domínios. Se quiser eliminar essa dependência externa (privacidade/LGPD), hospede as fontes localmente (melhoria futura).
+Inter, Lora e os ícones (Material Symbols) ficam em `public/fonts` e são declarados em `src/styles/base/_fonts.scss`. O visitante **não faz requisições ao Google**, e a CSP não libera nenhum domínio de fontes. As fontes têm cache de 30 dias (`_headers`) e só os conjuntos `latin` e `latin-ext` foram incluídos (cobrem português).
+
+**Novo ícone?** Inclua o nome na lista `icon_names` de `_fonts.scss` (ordem alfabética; um teste confere com os templates) e gere de novo o arquivo `material-symbols-outlined.woff2`: baixe a folha `https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=<lista>&display=block` (com um user-agent de navegador moderno), pegue a URL do `.woff2` e salve em `public/fonts/material-symbols-outlined.woff2`.
 
 ## Não implementado (precisaria de aprovação)
 

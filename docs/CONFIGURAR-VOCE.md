@@ -50,10 +50,10 @@ Guia detalhado: [DEPLOY.md](DEPLOY.md).
 
 - [ ] **C1. Páginas Sobre, Contato e Privacidade (rascunhos prontos, falta revisar e publicar):** os links existem no menu e hoje dão 404. Você me passa os textos (ou diz que quer removê-los do menu). A de **Privacidade** é recomendada por causa das fontes do Google e do contador (LGPD).
 - [x] **C2. "Mais lidos" e visualizações nos cards com Sanity:** feito (precisa do deploy para valer no site).
-- [ ] **C3. Destaque de código:** manter o tokenizador próprio (sem dependências) ou trocar por Shiki (mais preciso, exige instalar o pacote)?
-- [ ] **C4. Fontes do Google:** manter (simples) ou hospedar localmente (mais privacidade, mais trabalho)?
-- [ ] **C5. Newsletter, comentários e analytics:** nenhum foi implementado. Se quiser algum, escolha a opção gratuita em [INTEGRACOES.md](INTEGRACOES.md) e aprove (cada um exige conta de terceiro e ajuste de CSP).
-- [ ] **C6. Auditoria final:** rodar o axe DevTools e o Lighthouse no site publicado (não foi possível aqui) e me enviar o resultado, se quiser que eu corrija.
+- [x] **C3. Destaque de código:** mantido o tokenizador próprio (sem dependências). Trocar por Shiki só vale se você precisar de muitas linguagens; exige instalar o pacote.
+- [x] **C4. Fontes:** hospedadas no próprio site (sem requisições ao Google; veja [INTEGRACOES.md](INTEGRACOES.md)).
+- [ ] **C5. Newsletter, comentários e analytics:** deliberadamente **não implementados** (cada um exige conta de terceiro, CSP e atualização da Privacidade). Se quiser algum, escolha a opção gratuita em [INTEGRACOES.md](INTEGRACOES.md) e aprove.
+- [~] **C6. Auditoria final:** feita uma auditoria própria de acessibilidade e desempenho (veja [SEGURANCA-E-ACESSIBILIDADE.md](SEGURANCA-E-ACESSIBILIDADE.md)). O axe DevTools e o Lighthouse oficiais não puderam ser instalados aqui: rode-os no site publicado se quiser a nota oficial.
 
 ## Resumo dos limites a lembrar
 

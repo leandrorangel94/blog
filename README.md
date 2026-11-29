@@ -97,7 +97,7 @@ Conteúdo do CMS sem HTML bruto, links validados, CSP por hash de scripts e dema
 Três modos: **Claro**, **Escuro** e **Sistema** (padrão). A escolha fica no `localStorage` (`blog-theme`) e é aplicada por um script inline no `index.html` antes da primeira pintura. Lógica em `core/services/theme.service.ts`; cores em `styles/abstracts/_tokens.scss` (`light-dark()`).
 
 ## Identidade
-Nome, slogan e menus ficam em `core/config/site.config.ts`. Fontes (Inter e Lora) e ícones (Material Symbols) vêm do Google Fonts, gratuito.
+Nome, slogan e menus ficam em `core/config/site.config.ts`. Fontes (Inter e Lora) e ícones (Material Symbols) são hospedados no próprio site (`public/fonts`), sem requisições ao Google.
 
 ## Convenções de estilo
 - **Tailwind**: somente utilitários de layout/espaçamento (preflight desativado; reset em `styles/base`).

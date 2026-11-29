@@ -34,8 +34,8 @@ export function buildCsp({ scriptHashes, connectOrigins = [] }) {
   const directives = {
     'default-src': ["'self'"],
     'script-src': ["'self'", ...scriptHashes],
-    'style-src': ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
-    'font-src': ["'self'", 'https://fonts.gstatic.com'],
+    'style-src': ["'self'", "'unsafe-inline'"],
+    'font-src': ["'self'"],
     'img-src': ["'self'", 'data:', 'https://cdn.sanity.io'],
     'connect-src': connect,
     'frame-src': ['https://www.youtube-nocookie.com'],
@@ -61,6 +61,10 @@ export function buildHeadersFile(options) {
     '  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()',
     '  Cross-Origin-Opener-Policy: same-origin',
     '  Strict-Transport-Security: max-age=31536000',
+    '',
+    // Fontes não mudam entre deploys (30 dias; os nomes não têm hash, então não use "immutable").
+    '/fonts/*',
+    '  Cache-Control: public, max-age=2592000',
     '',
   ];
   return lines.join('\n');

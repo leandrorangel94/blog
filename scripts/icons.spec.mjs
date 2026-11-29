@@ -11,11 +11,11 @@ const sourceFiles = (dir) =>
   });
 
 describe('ícones Material Symbols', () => {
-  it('todo ícone usado nos templates está na lista de icon_names do index.html', () => {
-    const index = readFileSync(resolve(import.meta.dirname, '../src/index.html'), 'utf8');
+  it('todo ícone usado nos templates está na lista de icon_names de _fonts.scss', () => {
+    const index = readFileSync(resolve(import.meta.dirname, '../src/styles/base/_fonts.scss'), 'utf8');
     const listed = (/icon_names=([a-z_,]+)/.exec(index)?.[1] ?? '').split(',');
     expect(listed.length).toBeGreaterThan(0);
-    expect([...listed].sort()).toEqual(listed); // exigência do Google Fonts: ordem alfabética
+    expect([...listed].sort()).toEqual(listed); // mantém a lista fácil de conferir: ordem alfabética
 
     const used = new Set();
     for (const file of sourceFiles(appDir)) {
