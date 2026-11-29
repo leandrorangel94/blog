@@ -6,7 +6,8 @@
   --blog-bg: light-dark(#fafaf9, #121214);
   --blog-surface: light-dark(#ffffff, #1b1b1f);
   --blog-surface-muted: light-dark(#f2f1ee, #232328);
-  --blog-border: light-dark(#e4e2dd, #2f2f36);
+  --blog-border: light-dark(#e4e2dd, #2f2f36); // divisórias decorativas
+  --blog-border-strong: light-dark(#85837e, #73737e); // limite de campos e botões: contraste ≥ 3:1 (WCAG 1.4.11)
   --blog-text: light-dark(#1c1b1a, #ececee);
   --blog-text-muted: light-dark(#5c5a56, #a8a8b0);
   --blog-accent: light-dark(#1e3a8a, #8fb4ff); // azul marinho; contraste ≥ 7:1 sobre o fundo em ambos os temas

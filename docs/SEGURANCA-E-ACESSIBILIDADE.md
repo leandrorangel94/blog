@@ -44,7 +44,11 @@ Auditoria feita no navegador com verificações próprias (o `axe-core` não foi
 | Verificação | Resultado |
 |---|---|
 | Idioma, `<title>` por página, 1 `h1`, landmarks (`header`, `nav` rotulados, `main`, `footer`) | OK |
-| Contraste de texto (WCAG AA, calculado) | OK nos dois temas |
+| Contraste de texto (WCAG AA, calculado) | OK nos dois temas (destaque azul marinho: ≈ 9,9:1 no claro e ≈ 9:1 no escuro) |
+| Contraste de componentes (WCAG 1.4.11): anel de foco e limite de campos, seletor e botão de compartilhar | OK (≥ 3:1) com o token `--blog-border-strong`; as bordas claras (`--blog-border`) ficam só para divisórias decorativas |
+| Estados `:hover` das folhas de estilo e menu de tema (Material) | OK |
+| Links dentro de texto corrido distinguíveis | OK |
+| Contraste dos tokens (teste automático `scripts/contrast.spec.mjs`) | falha se uma cor de `_tokens.scss` perder o mínimo, nos dois temas |
 | Imagens com `alt`; botões, links e campos com nome acessível | OK |
 | `id`s duplicados, `tabindex` positivo, `target=_blank` sem `noopener` | nenhum |
 | Link "Pular para o conteúdo" e `prefers-reduced-motion` | OK |
