@@ -67,11 +67,21 @@ Token da Cloudflare: crie em *My Profile → API Tokens*, com o menor escopo pos
    - **Method:** `POST`
    - **Dataset:** `production`
    - **Trigger on:** Create, Update, Delete
-   - **Filter:** `_type in ["post", "author", "category", "tag"]`
+   - **Filter:** `_type in ["post", "author", "category", "tag", "page"]` (o `page` faz a publicação de Sobre/Contato/Privacidade disparar o deploy)
    - **Projection:** `{"ref": "main"}`
    - **Drafts:** desmarcado (só publicações)
    - **HTTP headers:** `Authorization: Bearer SEU_TOKEN`, `Accept: application/vnd.github+json`
 3. Teste publicando um artigo: o workflow *Deploy* deve iniciar. Leva alguns minutos até o site refletir a mudança.
+
+## Publicação agendada (data futura)
+
+O site é estático: um artigo só aparece em um deploy feito **depois** da sua data de publicação. Para deixar artigos prontos com data futura:
+
+1. No Studio, preencha **Data de publicação** com o dia (e hora até **08:00 de Brasília**) e clique em **Publish**. O artigo fica fora do site até a data chegar.
+2. O workflow roda todo dia às **11:00 UTC (08:00 em Brasília)**. Antes de construir o site, o job `check` pergunta ao Sanity (API pública, gratuita) se algum artigo passou a valer nas últimas 26 h; se não houver, o deploy é **dispensado** e quase não gasta minutos. Em push, webhook e execução manual o deploy roda sempre.
+3. O GitHub pode atrasar o agendamento em alguns minutos e **desativa agendamentos de repositórios públicos sem atividade por 60 dias** (reative em *Actions*). Para publicar na hora, use *Actions → Deploy → Run workflow*.
+
+Custo: nenhum. A consulta ao Sanity é pública; o job `check` leva segundos; em repositório público o Actions é gratuito, e em privado o plano gratuito tem 2.000 min/mês (30 execuções do deploy completo, de alguns minutos cada, cabem com folga).
 
 ## Testar localmente o Worker
 

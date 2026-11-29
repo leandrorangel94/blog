@@ -1,5 +1,6 @@
 # Publica o blog na Cloudflare (Workers + assets estáticos + D1).
-# Dispara: push na branch main, botão "Run workflow" e publicação no Sanity (webhook chama a API workflow_dispatch deste arquivo).
+# Dispara: push na branch main, botão "Run workflow", publicação no Sanity (webhook chama a API workflow_dispatch deste arquivo)
+# e um agendamento diário (artigos com data de publicação futura passam a aparecer no dia certo).
 # Configuração necessária (nada disso fica no código): veja docs/DEPLOY.md e docs/CONFIGURAR-VOCE.md.
 name: Deploy
 
@@ -9,6 +10,9 @@ on:
   workflow_dispatch:
   repository_dispatch:
     types: [sanity-publish]
+  schedule:
+    # 11:00 UTC = 08:00 em Brasília. O deploy só roda se houver artigo novo na janela (job "check").
+    - cron: '0 11 * * *'
 
 # Evita dois deploys ao mesmo tempo (o mais novo substitui o pendente).
 concurrency:
@@ -19,7 +23,26 @@ permissions:
   contents: read
 
 jobs:
+  # Leve (segundos, sem instalar nada): no agendamento diário, só libera o deploy se algum artigo passou a valer.
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    outputs:
+      run: ${{ steps.due.outputs.run }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - id: due
+        run: node scripts/scheduled-check.mjs
+        env:
+          SANITY_PROJECT_ID: ${{ vars.SANITY_PROJECT_ID }}
+          SANITY_DATASET: ${{ vars.SANITY_DATASET }}
+
   deploy:
+    needs: check
+    if: needs.check.outputs.run == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
