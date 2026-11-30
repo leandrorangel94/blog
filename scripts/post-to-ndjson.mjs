@@ -152,6 +152,7 @@ export function markdownToBlocks(body) {
       continue;
     }
     if (/^---+\s*$/.test(line)) throw new Error('Linha horizontal (---) não é suportada no corpo.');
+    if (/^\|/.test(line)) throw new Error('Tabelas não são suportadas no blog: use uma lista.');
     const paragraph = [line.trim()];
     i++;
     while (i < lines.length && lines[i].trim() && !/^(```|#{1,6}\s|>\s?|[-*]\s|\d+\.\s|!\[|::video)/.test(lines[i])) {

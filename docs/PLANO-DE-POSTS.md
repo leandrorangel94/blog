@@ -8,7 +8,7 @@ Categorias do blog: **Carreira**, **Ferramentas**, **Desenvolvimento** e **Desig
 
 | Dia | Tema | Série | Categoria | Base | Situação |
 |---|---|---|---|---|---|
-| Dom 29/11 | Claude Code para desenvolvedores: primeiros passos e o `CLAUDE.md` | Claude Code | Ferramentas | Vibe Coding: contexto | A fazer |
+| Dom 29/11 | Claude Code para desenvolvedores: primeiros passos e o `CLAUDE.md` | Claude Code | Ferramentas | Vibe Coding: contexto | Rascunho pronto |
 | Seg 30/11 | ASP.NET Core: Minimal APIs ou Controllers? | .NET | Desenvolvimento | ASP.NET Core Basics | A fazer |
 | Ter 01/12 | Angular: Signals e o novo control flow (`@if`, `@for`, `@defer`) | Angular | Desenvolvimento | Angular: Templates, Signals | A fazer |
 | Qua 02/12 | Docker: do Dockerfile ao Compose, com cache de camadas | Docker | Ferramentas | Docker: Building Images | A fazer |

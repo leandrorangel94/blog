@@ -64,7 +64,7 @@ coverAlt: Texto alternativo da imagem de capa
 Texto…
 ```
 
-Formato aceito no corpo: `##`/`###`/`####` (nunca `#`), parágrafos, listas (`-` e `1.`), citação (`>`), **negrito**, *itálico*, `código`, links `[texto](https://…)`, blocos ` ```linguagem ` e vídeo `::video[Título](https://youtu.be/ID)`. Imagens no corpo **não** são importadas (o usuário as adiciona no Studio, com texto alternativo).
+Formato aceito no corpo: `##`/`###`/`####` (nunca `#`), parágrafos, listas (`-` e `1.`), citação (`>`), **negrito**, *itálico*, `código`, links `[texto](https://…)`, blocos ` ```linguagem ` e vídeo `::video[Título](https://youtu.be/ID)`. **Tabelas não existem** no blog (use listas). Imagens no corpo **não** são importadas (o usuário as adiciona no Studio, com texto alternativo).
 
 Orientações de texto:
 - Comece respondendo "o que o leitor vai aprender/resolver"; estrutura: contexto → passo a passo → exemplo completo → erros comuns → próximos passos.

@@ -58,6 +58,7 @@ describe('post-to-ndjson (Markdown → rascunho do Sanity)', () => {
     expect(() => markdownToBlocks('```\ncodigo\n```')).toThrow(/linguagem/);
     expect(() => markdownToBlocks('```csharp\nsem fim')).toThrow(/fechamento/);
     expect(() => markdownToBlocks('---')).toThrow(/horizontal/);
+    expect(() => markdownToBlocks('| a | b |\n|---|---|')).toThrow(/Tabelas/);
   });
 
   it('gera o rascunho com categoria, autor, tags, data e sem imagem de capa', () => {
