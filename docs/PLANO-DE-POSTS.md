@@ -9,7 +9,7 @@ Categorias do blog: **Carreira**, **Ferramentas**, **Desenvolvimento** e **Desig
 | Dia | Tema | Série | Categoria | Base | Situação |
 |---|---|---|---|---|---|
 | Dom 29/11 | Claude Code para desenvolvedores: primeiros passos e o `CLAUDE.md` | Claude Code | Ferramentas | Vibe Coding: contexto | Publicado |
-| Seg 30/11 | ASP.NET Core: Minimal APIs ou Controllers? | .NET | Desenvolvimento | ASP.NET Core Basics | A fazer |
+| Seg 30/11 | Como este blog foi feito: Angular, Sanity e Cloudflare, sem custo | Projeto | Ferramentas | Experiência deste blog | A fazer |
 | Ter 01/12 | Angular: Signals e o novo control flow (`@if`, `@for`, `@defer`) | Angular | Desenvolvimento | Angular: Templates, Signals | A fazer |
 | Qua 02/12 | Docker: do Dockerfile ao Compose, com cache de camadas | Docker | Ferramentas | Docker: Building Images | A fazer |
 | Qui 03/12 | Vibe coding com responsabilidade: planejar, revisar, testar e versionar | IA | Ferramentas | Vibe Coding | A fazer |
@@ -37,7 +37,7 @@ Categorias do blog: **Carreira**, **Ferramentas**, **Desenvolvimento** e **Desig
 | Sex 25/12 | Plano de estudos para 2027: como escolher o que aprender | Carreira | Carreira | roadmap.sh | A fazer |
 | Sáb 26/12 | CQRS com MediatR: separando comandos e consultas | Arquitetura | Desenvolvimento | Libraries (MediatR) | A fazer |
 | Dom 27/12 | Testes no Angular com Vitest: componentes, serviços e Signals | Angular | Desenvolvimento | Angular: Testing | A fazer |
-| Seg 28/12 | Como este blog foi feito: Angular, Sanity e Cloudflare, sem custo | Projeto | Ferramentas | Experiência deste blog | A fazer |
+| Seg 28/12 | ASP.NET Core: Minimal APIs ou Controllers? | .NET | Desenvolvimento | ASP.NET Core Basics | A fazer |
 
 Distribuição: Desenvolvimento 13, Ferramentas 11, Carreira 4, Design 2. Se quiser mais Design, troque posts de Ferramentas por temas de interface (por exemplo, tema claro/escuro com `light-dark()`).
 
