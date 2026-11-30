@@ -58,3 +58,4 @@ src/environments/cms.config.ts
 
 # Rascunhos gerados para importar no Sanity (gerados a partir do .md)
 content/posts/*.ndjson
+content/posts/*.cover.png

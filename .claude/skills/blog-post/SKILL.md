@@ -73,6 +73,14 @@ Orientações de texto:
 - Referências oficiais no fim ("Referências"), com os links lidos.
 - `publishedAt`: **10:00 UTC (07:00 em Brasília)** do dia do cronograma. O deploy agendado roda às 08:00 de Brasília e só enxerga artigos até essa hora.
 
+## 3b. Imagem de capa e texto alternativo (SEMPRE, em todo post)
+
+Todo post sai com **imagem de capa** e **texto alternativo**; sem isso o Studio nem deixa publicar. Não deixe para o usuário descobrir.
+1. Gere a capa: `node scripts/cover-server.mjs content/posts/<slug>.md`, abra o endereço mostrado no navegador do app (http://localhost:8803/) e confira o PNG salvo em `content/posts/<slug>.cover.png` (1600×900, cor do blog, título e categoria; é gerado localmente, sem custo e sem questão de licença). Olhe a imagem antes de entregar (título cabendo, sem corte).
+2. O `coverAlt` do front matter deve **descrever a imagem que foi gerada** (cores, o que está escrito), não o assunto do post. Ex.: "Capa em azul marinho com o título do artigo ... e o rótulo Ferramentas".
+3. Imagens dentro do texto (prints, diagramas) também precisam de texto alternativo; o usuário as envia no Studio: sugira-as e escreva o alt de cada uma.
+4. Se o usuário preferir uma foto/print próprio, mantenha o alt coerente com a imagem escolhida e peça que ele o ajuste.
+
 ## 4. Revisar (obrigatório antes de entregar)
 
 1. **Teste os exemplos** que o ambiente permitir (verifique com `dotnet --version`, `docker --version`, `node --version` o que existe; use a pasta temporária da sessão, nunca o repositório). O que não rodou fica marcado como "não testado" no relatório.
@@ -86,13 +94,13 @@ Responda com:
 1. **Resumo:** tema, categoria (e por quê), tags, data/hora de publicação.
 2. **O que foi pesquisado** (links) e **o que foi testado / não testado**.
 3. **Pontos de atenção** (afirmações que dependem de versão, trechos que o usuário deve conferir).
-4. **Ficha para o Studio** (copiável): título, slug, subtítulo, resumo, categoria, tags, meta title/description, **texto alternativo da capa** e uma sugestão de imagem de capa (gratuita e com licença livre; não baixe nada sem pedir).
+4. **Ficha para o Studio** (copiável): título, slug, subtítulo, resumo, categoria, tags, meta title/description, **o arquivo da capa (caminho completo do `.cover.png`) e o texto alternativo da capa**, mais os alts de eventuais imagens no corpo.
 5. **Comandos para o usuário executar** (PowerShell):
    ```powershell
    cd D:\www\blog\studio
    npx sanity dataset import ..\content\posts\<slug>.ndjson --dataset production --missing
    ```
-   Depois, no Studio: abrir **Artigo → <título>**, enviar a **imagem de capa** (com texto alternativo), conferir tudo e clicar em **Publish**. Com data futura, o artigo aparece no deploy diário das 08:00 de Brasília; para sair na hora, *Actions → Deploy → Run workflow*.
+   Depois, no Studio: abrir **Artigo → <título>**, enviar a **imagem de capa** (o `.cover.png`) e colar o **texto alternativo** da ficha, conferir tudo e clicar em **Publish**. Com data futura, o artigo aparece no deploy diário das 08:00 de Brasília; para sair na hora, *Actions → Deploy → Run workflow*.
    Avisos: o import cria um **rascunho**; reimportar o mesmo post com `--replace` apaga edições feitas no Studio (inclusive a capa). Para ajustes depois de editar no Studio, edite lá.
 6. **Commit** (só do texto-fonte), com a mensagem pronta:
    ```powershell

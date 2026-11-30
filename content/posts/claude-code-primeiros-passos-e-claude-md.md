@@ -8,7 +8,7 @@ tags: [Claude Code, IA, Produtividade]
 publishedAt: 2026-11-29T10:00:00.000Z
 metaTitle: Claude Code: primeiros passos e CLAUDE.md
 metaDescription: Instale o Claude Code, faça a primeira sessão, entenda as permissões e use o CLAUDE.md para dar contexto fixo ao seu projeto.
-coverAlt: Terminal com o Claude Code aberto em uma pasta de projeto
+coverAlt: Capa em azul marinho com o título do artigo, Claude Code para desenvolvedores: primeiros passos e o CLAUDE.md, e o rótulo Ferramentas
 ---
 
 O Claude Code é uma ferramenta de programação com IA que lê o código do seu projeto, edita arquivos, executa comandos e se integra às ferramentas que você já usa. Segundo a documentação oficial, ele roda no terminal, em IDEs (VS Code e JetBrains), no aplicativo desktop e no navegador, e todos usam o mesmo motor: o `CLAUDE.md`, as configurações e os servidores MCP valem em qualquer um deles.
