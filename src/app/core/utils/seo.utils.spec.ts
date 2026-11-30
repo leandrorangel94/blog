@@ -68,6 +68,12 @@ describe('seo.utils', () => {
     expect((ld['image'] as string[])[0]).toMatch(/^https?:\/\//);
   });
 
+  it('o headline do BlogPosting (e do RSS) é o título do artigo, não o metaTitle', () => {
+    const post = { ...MOCK_POSTS[0], metaTitle: 'Título curto para buscadores' };
+    expect(resolvePostSeo(post, SITE_URL).title).toBe('Título curto para buscadores');
+    expect(buildPostJsonLd(post, SITE_URL, 'Blog')['headline']).toBe(post.title);
+  });
+
   it('gera WebSite com busca', () => {
     expect(buildWebsiteJsonLd(SITE_URL, 'Blog', 'Desc')).toMatchObject({ '@type': 'WebSite', url: SITE_URL });
   });

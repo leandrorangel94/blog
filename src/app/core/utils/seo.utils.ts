@@ -66,7 +66,8 @@ export function buildPostJsonLd(post: Post, siteUrl: string, siteName: string): 
   return {
     '@context': 'https://schema.org',
     '@type': 'BlogPosting',
-    headline: seo.title,
+    // O título do artigo (também usado no RSS); o metaTitle, mais curto, vale só para <title> e Open Graph.
+    headline: post.title,
     description: seo.description,
     image: [seo.image],
     datePublished: post.publishedAt,
